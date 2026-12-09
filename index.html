@@ -1626,7 +1626,7 @@ const Core = (() => {
   }
 
   /* ---------- import/export ---------- */
-  const RECORD_TYPES = ["day","job","weight","workout","food","lesson","evidence","review","recipe","milestone","note","answer","mock"];
+  const RECORD_TYPES = ["day","job","weight","workout","food","lesson","evidence","review","recipe","milestone","note","answer","mock","photo","bodycheck"];
   function validateBackup(obj) {
     const errors = [];
     if (!obj || typeof obj !== "object") return {ok: false, errors: ["The file is not a JSON object."]};
@@ -2898,8 +2898,8 @@ function reviewData(ws) {
 VIEWS.progress = () => {
   const t = sub("progress", "body");
   const head = `<div class="top"><div class="grow"><div class="eyebrow">Trends over single days</div><h1>Progress</h1></div></div>`;
-  const body = t === "habits" ? progHabits() : t === "review" ? progReview() : t === "analytics" ? progAnalytics() : progBody();
-  return head + tabs("progress", [["body", "Weight & body"], ["review", "Weekly review"], ["habits", "Habits"], ["analytics", "8-week analytics"]]) + body;
+  const body = t === "habits" ? progHabits() : t === "review" ? progReview() : t === "analytics" ? progAnalytics() : t === "bodycheck" ? VIEWS.progress_bodycheck() : progBody();
+  return head + tabs("progress", [["body", "Weight & body"], ["bodycheck", "Body check"], ["review", "Weekly review"], ["habits", "Habits"], ["analytics", "8-week analytics"]]) + body;
 };
 function progBody() {
   const p = settings().profile; const ws = recs("weight").sort((a, b) => b.date.localeCompare(a.date)); const series = C.weightSeries(recs("weight")); const k = todayKey();
@@ -3354,6 +3354,166 @@ function pwaCard() {
 }
 
 /* ===== Boot ===== */
+/* ===== Body check: private progress photos, measurements, focus areas, optional AI photo read ===== */
+const POSES = [["front", "Front"], ["side", "Side"], ["back", "Back"]];
+const PROGRAMME_BASE = JSON.parse(JSON.stringify(PROGRAMME));
+/* Each boost adds a little targeted volume. Max 3 at once so recovery alongside the postal round stays manageable. */
+const BOOSTS = {
+  shoulders: {label: "Broader shoulders", why: "Side delts are what make the shoulders look wider than the waist.", ops: [{day: 0, ex: "lateral", sets: 1}, {day: 4, ex: "lateral", sets: 1}, {day: 5, add: ["lateral", 2, "12–20", 60]}]},
+  upperback: {label: "Upper back & posture", why: "Rear delts and upper back pull rounded shoulders back and thicken the back.", ops: [{day: 0, add: ["facepull", 2, "12–15", 60]}, {day: 5, add: ["bandface", 2, "15–20", 45]}]},
+  upperchest: {label: "Upper chest", why: "Fills out the top of the chest under the collarbones.", ops: [{day: 4, ex: "inclinepress", sets: 1}, {day: 5, ex: "pushup", sets: 1}]},
+  arms: {label: "Arms", why: "Extra biceps and triceps volume for fuller arms.", ops: [{day: 0, ex: "curl", sets: 1}, {day: 0, ex: "pushdown", sets: 1}, {day: 4, ex: "hammer", sets: 1}, {day: 4, ex: "closepushup", sets: 1}]},
+  core: {label: "Core & abs", why: "More direct ab work; visible abs still come mainly from losing fat.", ops: [{day: 4, add: ["plank", 2, "30–60 s", 45]}, {day: 2, ex: "kneeraise", sets: 1}]},
+  hips: {label: "Glutes & pelvic position", why: "Stronger glutes and core help an anterior pelvic tilt (lower back arched, belly pushed forward).", ops: [{day: 5, ex: "glutebridge", sets: 1}, {day: 2, add: ["deadbug", 2, "8 each side", 45]}]}
+};
+const POSTURE = [
+  ["rounded", "Shoulders roll forward (knuckles face forward when arms hang)", "upperback"],
+  ["forwardhead", "Head sits forward of the shoulders from the side", "upperback"],
+  ["apt", "Lower back strongly arched, belly pushed forward", "hips"],
+  ["uneven", "One shoulder noticeably higher than the other", null]
+];
+const WANTS = [["shoulders", "Wider shoulders"], ["upperchest", "Upper chest"], ["arms", "Bigger arms"], ["upperback", "Thicker back"], ["core", "Abs / core"], ["hips", "Glutes"]];
+
+function applyBoosts() {
+  const on = (settings().training.boosts || []).filter(b => BOOSTS[b]);
+  Object.keys(PROGRAMME_BASE).forEach(d => {
+    const p = JSON.parse(JSON.stringify(PROGRAMME_BASE[d])); let extra = 0;
+    on.forEach(b => BOOSTS[b].ops.filter(o => o.day === +d).forEach(o => {
+      if (o.add) { if (!p.ex.some(e => e[0] === o.add[0])) { p.ex.push(o.add.slice()); extra += o.add[1] * (45 + o.add[3]) / 60; } }
+      else { const e = p.ex.find(x => x[0] === o.ex); if (e) { e[1] += o.sets; extra += o.sets * (45 + e[3]) / 60; } }
+    }));
+    p.minutes = Math.round((p.minutes + extra) / 5) * 5; p.boosted = on.length > 0;
+    PROGRAMME[d] = p;
+  });
+}
+function boostMinutes(list) {
+  const save = settings().training.boosts; settings().training.boosts = list; applyBoosts();
+  const tot = Object.keys(PROGRAMME).reduce((s, d) => s + PROGRAMME[d].minutes, 0);
+  settings().training.boosts = save; applyBoosts();
+  return tot;
+}
+function navyBodyFat(sex, h, waist, neck, hip) {
+  if (!(h > 0 && waist > neck && neck > 0)) return null;
+  const L = Math.log10;
+  const bf = sex === "female" ? (hip > 0 ? 495 / (1.29579 - 0.35004 * L(waist + hip - neck) + 0.221 * L(h)) - 450 : null)
+    : 495 / (1.0324 - 0.19077 * L(waist - neck) + 0.15456 * L(h)) - 450;
+  return bf == null || !isFinite(bf) ? null : Math.round(bf * 10) / 10;
+}
+function bodyAnalysis(m, prof) {
+  const out = {focus: [], notes: [], bf: null, whtr: null, swr: null};
+  const h = prof.height; out.bf = navyBodyFat(prof.sex, h, m.waist, m.neck, m.hip);
+  if (m.waist) out.whtr = Math.round(m.waist / h * 100) / 100;
+  if (m.waist && m.shoulders) out.swr = Math.round(m.shoulders / m.waist * 100) / 100;
+  const score = {}; const add = (k, s, why) => { score[k] = (score[k] || 0) + s; (out.notes).push({k, why}); };
+  if (out.swr != null) { if (out.swr < 1.35) add("shoulders", 3, `Shoulder-to-waist ratio ${out.swr} (a classic "V" look is around 1.5–1.6). Waist coming down and shoulders widening both raise it.`); else if (out.swr < 1.5) add("shoulders", 1.5, `Shoulder-to-waist ratio ${out.swr} — on the way; shoulder width and a smaller waist will push it towards 1.5–1.6.`); }
+  if (out.whtr != null && out.whtr >= 0.5) add("core", 1, `Waist-to-height ${out.whtr} (under 0.5 is the usual health guide). Fat loss is the main lever; core work strengthens what's underneath.`);
+  if (m.arm && m.chest && m.arm / m.chest < 0.33) add("arms", 1, "Flexed arm is small relative to chest.");
+  (m.posture || []).forEach(p => { const d = POSTURE.find(x => x[0] === p); if (d && d[2]) add(d[2], 2, d[1] + "."); });
+  (m.wants || []).forEach(w => add(w, 1.5, "You chose this as a goal."));
+  if ((m.posture || []).includes("uneven")) out.notes.push({k: null, why: "Uneven shoulders are often from carrying the postbag on one side — switch shoulders regularly. If it comes with pain, see a GP or physio."});
+  out.focus = Object.entries(score).sort((a, b) => b[1] - a[1]).map(([k]) => k).slice(0, 3);
+  if (out.bf != null) out.bfBand = out.bf < 15 ? "lean — abs likely visible soon" : out.bf < 20 ? "fit — abs start to show around 10–12%" : out.bf < 25 ? "average — fat loss will reveal the most change" : "above average — fat loss is the priority, alongside strength training";
+  return out;
+}
+async function fileToJpeg(file, max) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, {imageOrientation: "from-image"}); }
+  catch (e) { bmp = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("decode")); i.src = URL.createObjectURL(file); }); }
+  const w0 = bmp.width, h0 = bmp.height, k = Math.min(1, max / Math.max(w0, h0));
+  const c = document.createElement("canvas"); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.8);
+}
+const dataUrlToBlob = u => { const [h, b] = u.split(","); const bin = atob(b); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], {type: h.match(/:(.*?);/)[1]}); };
+function photosOn(date) { const o = {}; recs("photo").filter(p => p.date === date).forEach(p => o[p.pose] = p); return o; }
+function photoDates() { return [...new Set(recs("photo").map(p => p.date))].sort(); }
+
+/* AI photo read via the page's sample capability (only where Claude is available, e.g. claude.ai) */
+let SAMPLE = null, SAMPLE_IMG = false;
+if (window.claude && typeof window.claude.use === "function") window.claude.use("sample").then(async s => { SAMPLE = s; if (s) { try { const l = await s.limits(); SAMPLE_IMG = !!(l && l.images); } catch (e) {} } if (S.view === "progress" && S.sub.progress === "bodycheck") render(); }).catch(() => {});
+
+VIEWS.progress_bodycheck = () => {
+  const k = S.ui.bcDate || todayKey(); const prof = settings().profile; const ph = photosOn(k);
+  const last = recs("bodycheck").sort((a, b) => b.date.localeCompare(a.date)); const cur = S.rec.get("bc:" + k) || {};
+  const m = Object.assign({posture: [], wants: []}, cur.m || {}); const an = bodyAnalysis(m, prof); const boosts = settings().training.boosts || [];
+  const dates = photoDates(); const cmpA = S.ui.cmpA || dates[0], cmpB = S.ui.cmpB || dates[dates.length - 1];
+  const num = (f, l, ph2) => `<label class="f">${l}<input type="number" step="0.5" min="10" max="250" value="${m[f] ?? ""}" data-on="bcM" data-f="${f}" data-date="${k}" placeholder="${ph2 || ""}"></label>`;
+  return `<div class="note info" style="margin-bottom:12px"><b>Private:</b> photos are stored only on this device (and in backups you export). They are never uploaded, unless you tap "Analyse with Claude" where that's available. Retake every 4 weeks in the same spot, light and time of day.</div>
+  <div class="row" style="margin-bottom:12px"><span>Check date</span><input type="date" value="${k}" data-on="bcDate" style="max-width:170px" aria-label="Check date"></div>
+  <div class="grid g2"><div class="card"><div class="head"><h2>1. Photos</h2><span class="badge">${Object.keys(ph).length}/3</span></div>
+  <p class="muted" style="font-size:13px">Shorts, shirt off if comfortable. Even light from the front, plain background, phone at chest height 2–3 m away, relaxed stance.</p>
+  <div class="grid" style="gap:8px;margin-top:6px;grid-template-columns:repeat(3,minmax(0,1fr))">${POSES.map(([p, l]) => `<div style="text-align:center"><div style="aspect-ratio:3/4;background:var(--sunk);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center">${ph[p] ? `<img src="${ph[p].img}" alt="${l} photo ${k}" style="width:100%;height:100%;object-fit:cover">` : `<span class="muted" style="font-size:13px">${l}</span>`}</div>
+    <label class="btn small" style="margin-top:6px;justify-content:center;width:100%">${ph[p] ? "Replace" : "Add " + l.toLowerCase()}<input type="file" accept="image/*" data-on="bcPhoto" data-pose="${p}" data-date="${k}" hidden></label>${ph[p] ? `<button class="btn ghost small" data-act="bcDelPhoto" data-id="${ph[p].id}">Delete</button>` : ""}</div>`).join("")}</div></div>
+  <div class="card"><h2>2. Measurements</h2><p class="muted" style="font-size:13px">Tape snug, not tight, relaxed, in the morning. Waist at the belly button; neck just below the Adam's apple; shoulders around the widest point; arm flexed at the peak.</p>
+  <div class="fields">${num("waist", "Waist (cm)", "e.g. 102")}${num("neck", "Neck (cm)", "e.g. 41")}${num("shoulders", "Shoulders (cm)", "e.g. 125")}${num("chest", "Chest (cm)")}${num("arm", "Arm, flexed (cm)")}${prof.sex === "female" ? num("hip", "Hips (cm)") : ""}</div>
+  <div class="stats" style="margin-top:12px"><div class="stat"><b>${an.bf != null ? an.bf + "%" : "–"}</b><span>Body fat (US Navy est.)</span></div><div class="stat"><b>${an.whtr ?? "–"}</b><span>Waist ÷ height</span></div><div class="stat"><b>${an.swr ?? "–"}</b><span>Shoulders ÷ waist</span></div></div>
+  ${an.bfBand ? `<p style="font-size:14px;margin-top:6px">Roughly <b>${esc(an.bfBand)}</b>. Tape estimates are usually within 3–4 percentage points; track the trend, not the number.</p>` : ""}</div>
+  <div class="card"><h2>3. Posture & goals</h2><p class="muted" style="font-size:13px">Look at your side and back photos, or ask someone.</p>
+  ${POSTURE.map(([id, l]) => `<label class="row" style="padding:4px 0;font-weight:500"><input type="checkbox" data-on="bcFlag" data-list="posture" data-v="${id}" data-date="${k}" ${m.posture.includes(id) ? "checked" : ""}> ${esc(l)}</label>`).join("")}
+  <p style="font-weight:600;margin-top:10px">Areas I want to improve</p><div class="pill-choice">${WANTS.map(([id, l]) => `<button aria-pressed="${m.wants.includes(id)}" data-act="bcWant" data-v="${id}" data-date="${k}">${l}</button>`).join("")}</div></div>
+  <div class="card"><div class="head"><h2>4. Focus areas</h2></div>
+  ${an.focus.length ? `<ol style="font-size:14px;padding-left:20px">${an.focus.map(f => `<li><b>${esc(BOOSTS[f].label)}</b> — ${esc(BOOSTS[f].why)}</li>`).join("")}</ol>
+  <ul style="font-size:13px;color:var(--muted)">${an.notes.map(n => `<li>${esc(n.why)}</li>`).join("")}</ul>
+  <p style="font-size:14px">Fat loss stays the biggest change for your shape: keep your calorie target and protein, and keep progressing your lifts.</p>
+  <div class="row"><button class="btn primary" data-act="bcApply" data-list="${an.focus.join(",")}">Add these to my training (+${Math.max(0, boostMinutes(an.focus) - boostMinutes([]))} min/week)</button></div>`
+  : `<p class="empty">Add measurements, posture or goals to get focus areas.</p>`}
+  <hr><p style="font-size:14px"><b>Active in your programme:</b> ${boosts.length ? boosts.map(b => esc(BOOSTS[b].label)).join(", ") : "none"}${boosts.length ? ` <button class="btn ghost small" data-act="bcApply" data-list="">Remove all</button>` : ""}</p></div></div>
+  ${aiCard(k, ph, m, an)}
+  <div class="card" style="margin-top:14px"><div class="head"><h2>Compare</h2></div>${dates.length >= 2 ? `<div class="row"><select data-on="bcCmp" data-w="A" aria-label="First date">${dates.map(d => `<option ${d === cmpA ? "selected" : ""} value="${d}">${shortDate(d)}</option>`).join("")}</select> vs <select data-on="bcCmp" data-w="B" aria-label="Second date">${dates.map(d => `<option ${d === cmpB ? "selected" : ""} value="${d}">${shortDate(d)}</option>`).join("")}</select></div>
+  ${POSES.map(([p, l]) => { const a = photosOn(cmpA)[p], b = photosOn(cmpB)[p]; if (!a && !b) return ""; return `<h3 style="margin-top:10px">${l}</h3><div class="grid g2" style="grid-template-columns:1fr 1fr;gap:8px">${[a, b].map((x, i) => `<div><div style="aspect-ratio:3/4;background:var(--sunk);border-radius:8px;overflow:hidden">${x ? `<img src="${x.img}" alt="${l} ${i ? cmpB : cmpA}" style="width:100%;height:100%;object-fit:cover">` : ""}</div><small class="muted">${shortDate(i ? cmpB : cmpA)}</small></div>`).join("")}</div>`; }).join("")}
+  ${(() => { const ma = (S.rec.get("bc:" + cmpA) || {}).m || {}, mb = (S.rec.get("bc:" + cmpB) || {}).m || {}; const rows = [["waist", "Waist"], ["shoulders", "Shoulders"], ["arm", "Arm"], ["chest", "Chest"]].filter(([f]) => ma[f] && mb[f]); return rows.length ? `<p style="font-size:14px;margin-top:10px">${rows.map(([f, l]) => `${l} ${ma[f]} → ${mb[f]} cm (${mb[f] - ma[f] > 0 ? "+" : ""}${C.round(mb[f] - ma[f], 1)})`).join(" · ")}</p>` : ""; })()}`
+  : `<p class="empty">Take photos on two different dates (e.g. 4 weeks apart) to compare them side by side.</p>`}</div>
+  ${last.length ? `<div class="card" style="margin-top:14px"><h2>History</h2><div class="tbl"><table><thead><tr><th>Date</th><th class="num">Waist</th><th class="num">Body fat</th><th class="num">Sh ÷ waist</th><th>Photos</th></tr></thead><tbody>${last.map(r => { const a2 = bodyAnalysis(r.m || {}, prof); return `<tr><td><button class="btn ghost small" style="padding:0" data-act="bcOpen" data-date="${r.date}">${shortDate(r.date)}</button></td><td class="num">${(r.m || {}).waist ?? "–"}</td><td class="num">${a2.bf != null ? a2.bf + "%" : "–"}</td><td class="num">${a2.swr ?? "–"}</td><td>${Object.keys(photosOn(r.date)).length}/3</td></tr>`; }).join("")}</tbody></table></div></div>` : ""}`;
+};
+function aiCard(k, ph, m, an) {
+  const n = Object.keys(ph).length; const res = (S.rec.get("bc:" + k) || {}).ai;
+  const body = res ? `<p style="font-size:14px">${esc(res.summary || "")}</p>${res.bodyFatRange ? `<p style="font-size:14px"><b>Visual body-fat range:</b> ${esc(res.bodyFatRange)}</p>` : ""}
+    ${(res.focus || []).length ? `<ol style="font-size:14px;padding-left:20px">${res.focus.map(f => `<li><b>${esc(f.area)}</b> — ${esc(f.why)}</li>`).join("")}</ol>` : ""}
+    ${(res.posture || []).length ? `<p style="font-size:14px"><b>Posture:</b> ${res.posture.map(esc).join("; ")}</p>` : ""}${res.note ? `<p class="muted" style="font-size:13px">${esc(res.note)}</p>` : ""}
+    ${(res.boosts || []).length ? `<button class="btn primary small" data-act="bcApply" data-list="${res.boosts.filter(b => BOOSTS[b]).slice(0, 3).join(",")}">Add Claude's suggestions to my training</button>` : ""}` : "";
+  if (SAMPLE && SAMPLE_IMG) return `<div class="card" style="margin-top:14px"><div class="head"><h2>Analyse photos with Claude</h2>${res ? `<span class="badge acc">Saved ${shortDate(k)}</span>` : ""}</div>
+    <p class="muted" style="font-size:13px">Sends this date's ${n} photo${n === 1 ? "" : "s"} and measurements to Claude for a visual read: fat distribution, muscle balance, posture. Not a medical assessment. You'll be asked to allow it the first time.</p>
+    <div class="row"><button class="btn ${res ? "" : "primary"}" data-act="bcAI" data-date="${k}" ${n ? "" : "disabled"}>${S.ui.bcBusy ? "Analysing…" : res ? "Analyse again" : "Analyse with Claude"}</button>${n ? "" : `<span class="muted" style="font-size:13px">Add at least one photo first.</span>`}</div>${body ? "<hr>" + body : ""}</div>`;
+  return `<div class="card" style="margin-top:14px"><h2>Want Claude to look at the photos?</h2><p style="font-size:14px">In this installed version the app can't send photos anywhere (it has no AI built in, and your photos stay on the phone). For a visual read, open a chat with Claude, attach your front, side and back photos with your measurements, and ask: <i>"Analyse my physique for focus areas and posture, and suggest which Life OS focus boosts to turn on."</i> Then tick the matching goals above and tap "Add these to my training".</p>${body ? "<hr>" + body : ""}</div>`;
+}
+function saveBC(k, fn) { const r = S.rec.get("bc:" + k) || {id: "bc:" + k, type: "bodycheck", date: k, m: {posture: [], wants: []}}; r.m = Object.assign({posture: [], wants: []}, r.m); fn(r); putRec(r); }
+ON.bcDate = el => { if (el.value) { S.ui.bcDate = el.value; render(); } };
+ACT.bcOpen = el => { S.ui.bcDate = el.dataset.date; render(); window.scrollTo(0, 0); };
+ON.bcM = el => { const v = el.value === "" ? null : Number(el.value); if (v != null && !(v >= 10 && v <= 250)) return toast("Enter a value between 10 and 250 cm.");
+  const k = el.dataset.date; saveBC(k, r => r.m[el.dataset.f] = v);
+  if (el.dataset.f === "waist" && v) { const w = S.rec.get("w:" + k); if (w) { w.waist = v; putRec(w); } }
+  render(); };
+ON.bcFlag = el => { saveBC(el.dataset.date, r => { const a = new Set(r.m[el.dataset.list] || []); el.checked ? a.add(el.dataset.v) : a.delete(el.dataset.v); r.m[el.dataset.list] = [...a]; }); render(); };
+ACT.bcWant = el => { saveBC(el.dataset.date, r => { const a = new Set(r.m.wants || []); a.has(el.dataset.v) ? a.delete(el.dataset.v) : a.add(el.dataset.v); r.m.wants = [...a]; }); render(); };
+ON.bcPhoto = async el => {
+  const f = el.files && el.files[0]; if (!f) return; if (f.size > 30 * 1024 * 1024) return toast("That photo is too large (over 30 MB).");
+  try { const img = await fileToJpeg(f, 1000); const k = el.dataset.date, p = el.dataset.pose; const old = photosOn(k)[p]; if (old) delRec(old.id);
+    putRec({id: "ph:" + k + ":" + p, type: "photo", date: k, pose: p, img}); saveBC(k, () => {}); toast("Photo saved on this device"); render(); }
+  catch (e) { toast("Couldn't read that photo. Try a JPEG or PNG (on iPhone, use 'Most Compatible' camera format)."); }
+};
+ACT.bcDelPhoto = el => ask("Delete this photo?", "It is removed from this device. Backups you already exported still contain it.", "Delete", () => { delRec(el.dataset.id); toast("Photo deleted"); }, true);
+ON.bcCmp = el => { S.ui["cmp" + el.dataset.w] = el.value; render(); };
+ACT.bcApply = el => { const list = el.dataset.list ? el.dataset.list.split(",").filter(b => BOOSTS[b]).slice(0, 3) : [];
+  settings().training.boosts = list; saveSettings(); applyBoosts();
+  toast(list.length ? `Training updated: ${list.map(b => BOOSTS[b].label).join(", ")}` : "Focus boosts removed — standard programme"); render(); };
+ACT.bcAI = async el => {
+  if (!SAMPLE || S.ui.bcBusy) return; const k = el.dataset.date; const ph = photosOn(k); const poses = POSES.map(p => p[0]).filter(p => ph[p]); if (!poses.length) return;
+  const prof = settings().profile; const m = (S.rec.get("bc:" + k) || {}).m || {}; const an = bodyAnalysis(m, prof);
+  const prompt = `You are a careful strength coach giving a neutral, respectful physique assessment for training planning. Not medical advice; do not comment on attractiveness; do not diagnose.
+Person: ${prof.sex}, ${prof.age} y, ${prof.height} cm, ${prof.weight} kg; walking job (~15,000 steps/day); goal: lose fat, build muscle, visible abs and a broader upper body.
+Photos attached in this order: ${poses.join(", ")}.
+Measurements (cm): ${JSON.stringify(m)}. Tape body-fat estimate: ${an.bf != null ? an.bf + "%" : "n/a"}.
+Return JSON only: {"summary": "2-3 sentences on current condition: where fat is carried, overall muscle development", "bodyFatRange": "e.g. 22-27% (visual estimate)", "focus": [{"area": "...", "why": "..."}] (max 4, most important first), "posture": ["short observations, only if clearly visible"], "boosts": [ids from: shoulders, upperback, upperchest, arms, core, hips] (max 3), "note": "one line: anything to check with a GP/physio, or empty"}.
+If photos are unclear (lighting, clothing, angle), say so in summary and lower confidence rather than guessing.`;
+  S.ui.bcBusy = true; render();
+  try { const res = await SAMPLE.json(prompt, {images: poses.map(p => dataUrlToBlob(ph[p].img)), modelTier: "default"});
+    const clean = {summary: String(res.summary || ""), bodyFatRange: String(res.bodyFatRange || ""), focus: (Array.isArray(res.focus) ? res.focus : []).slice(0, 4).map(f => ({area: String(f.area || ""), why: String(f.why || "")})),
+      posture: (Array.isArray(res.posture) ? res.posture : []).slice(0, 4).map(String), boosts: (Array.isArray(res.boosts) ? res.boosts : []).map(String).filter(b => BOOSTS[b]).slice(0, 3), note: String(res.note || "")};
+    saveBC(k, r => r.ai = clean); toast("Analysis saved");
+  } catch (e) { const c = e && e.code; toast(c === "not_granted" ? "Photo analysis wasn't allowed — measurements still work." : c === "rate_limited" ? "Busy right now — try again in a minute." : "Analysis failed — try again later."); if (c === "not_granted") SAMPLE = null; }
+  S.ui.bcBusy = false; render();
+};
+
 (async function boot() {
   await Store.open();
   const loaded = await Store.loadAll();
@@ -3412,7 +3572,7 @@ function pwaCard() {
   if (!ss.training.startDate) { ss.training.startDate = first ? todayKey() : (ss.career.startDate || todayKey()); Store.putKV("settings", ss); }
   if (!ss.schedule.workdays) ss.schedule.workdays = [true, true, true, true, true, true, true];
   if (!ss.schedule.trainTime) ss.schedule.trainTime = "evening";
-  refreshCatalog(); applyTheme();
+  refreshCatalog(); applyTheme(); applyBoosts();
   window.addEventListener("hashchange", route);
   S.view = viewFromHash(location.hash) || "today"; render();
   document.documentElement.dataset.ready = "1";
