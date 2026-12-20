@@ -313,6 +313,28 @@ const DEFAULT_PANTRY = {oil:500, curry:80, garam:80, cumin:80, chilli:80, paprik
 /* Recipe schema: ing = [[ingredientId, qtyForWholeBatch]], portions = batch size, times in minutes, cookUnattended = minutes that need no attention.
    Diet category is DERIVED from ingredient flags, never hand-labelled. */
 const RECIPES = [
+  {id:"dalchapati", name:"Dal tadka with chapatis, raita & kachumber", meal:"dinner", portions:1, prep:5, cook:20, idle:12, active:15, when:"evening", difficulty:"Easy", quick:true, batch:false, fresh:true,
+   flow:[{when:"evening",active:15,text:"Dal tadka (simmers on its own) + make fresh dough and roll the chapatis while it cooks"}],
+   equip:["One saucepan","Small pan for tadka","Tawa or flat frying pan","Rolling pin"], ing:[["lentils",100],["atta",90],["onion",0.5],["tomatoes",0.25],["garlic",1],["turmeric",0.5],["cumin",2],["chilli",0.5],["oil",8],["yoghurt",150],["cucumber",0.25],["freshtom",1]],
+   steps:["Rinse the red lentils and simmer with 350 ml water, a quarter tin of tomatoes, turmeric and salt, lid half on, 15–18 minutes — no stirring needed.","While it simmers, mix the atta with a pinch of salt and enough warm water for a soft dough (about 2 minutes of kneading). Rest 5 minutes.","Tadka: fry the chopped onion in the oil 3 minutes, add garlic, cumin and chilli for 30 seconds, pour over the dal.","Divide the dough into the number of chapatis shown for today's portion, roll thin and cook about 30 seconds each side on a hot dry pan.","Serve with yoghurt raita and a quick kachumber (cucumber, tomato, salt). Eat straight away."],
+   storage:"Cooked fresh — eat now. Make only tonight's dough (no fridge space needed).", reheat:"No reheating — cooked fresh.", subs:["Red lentils → yellow moong dal (same time)","Chapatis → rice (switch tonight to Rice)"], video:"dal tadka with chapati"},
+  {id:"chickenchapati", name:"Chicken masala with chapatis, raita & kachumber", meal:"dinner", portions:1, prep:5, cook:18, idle:8, active:16, when:"evening", difficulty:"Easy", quick:true, batch:false, fresh:true,
+   flow:[{when:"evening",active:16,text:"Chicken masala in one pan + make fresh dough and roll the chapatis while it cooks"}],
+   equip:["One frying pan or saucepan with lid","Tawa or flat frying pan","Rolling pin","Separate board for raw meat"], ing:[["chicken",180],["atta",90],["onion",0.5],["tomatoes",0.25],["yoghurt",160],["garam",3],["turmeric",0.5],["chilli",1],["garlic",1],["oil",8],["cucumber",0.25],["freshtom",1]],
+   steps:["Cut the chicken into chunks on the raw-meat board; wash the board, knife and your hands straight after.","Fry the sliced onion in the oil 3 minutes, add the chicken, garlic and spices and cook 4 minutes, stirring.","Add a quarter tin of tomatoes and 2 tablespoons of yoghurt; lid on, simmer 10 minutes until the chicken is cooked through (no pink inside).","Meanwhile make a soft dough with the atta, a pinch of salt and warm water; roll and cook the number of chapatis shown for today's portion.","Serve with the rest of the yoghurt as raita and a quick kachumber. Eat straight away."],
+   storage:"Cooked fresh — eat now. Don't keep cooked chicken.", reheat:"No reheating — cooked fresh.", subs:["Chicken thighs → chicken breast","Chapatis → rice (switch tonight to Rice)"], video:"chicken masala with chapati"},
+  {id:"chaatbox", name:"Chana & rajma chaat salad box (no cooking, eat cold)", meal:"lunch", portions:1, prep:5, cook:0, idle:0, active:5, when:"morning", cold:true, difficulty:"Easy", quick:true, batch:false, fresh:true,
+   equip:["Bowl","Lunch box with lid","Ice pack + insulated bag"], ing:[["chickpeas",0.5],["kidney",0.5],["onion",0.25],["cucumber",0.25],["freshtom",1],["lemon",10],["cumin",1],["chilli",0.5],["seeds",10],["yoghurt",100]],
+   steps:["Drain and rinse half a tin each of chickpeas and kidney beans (put the other halves in a small lidded tub in the fridge for tomorrow — use within 2 days).","Dice a quarter of an onion and cucumber and one tomato.","Mix everything with lemon juice, ground cumin, a pinch of chilli and salt. Top with the seeds.","Pack the yoghurt in a separate small pot (raita on the side). Ice pack in the bag; eat within 4 hours."],
+   storage:"Keep cold: insulated bag + ice pack, eat within 4 hours. Opened beans: covered tub in the fridge, 2 days.", reheat:"Eaten cold — no cooking, no reheating.", subs:["Kidney beans → black-eyed beans or mixed beans","Yoghurt → a glass of milk","Add a banana if you're very hungry"], video:"chana chaat salad recipe"},
+  {id:"khichdi", name:"One-pot masala khichdi with raita & kachumber", meal:"dinner", portions:1, prep:5, cook:20, idle:15, active:10, when:"evening", difficulty:"Easy", quick:true, batch:false, fresh:true,
+   equip:["One saucepan with lid"], ing:[["rice",70],["lentils",70],["onion",0.5],["tomatoes",0.25],["carrots",100],["garlic",1],["turmeric",1],["cumin",2],["chilli",0.5],["oil",8],["yoghurt",150],["cucumber",0.25],["freshtom",1]],
+   steps:["Rinse the rice and red lentils together in a sieve.","In one pan, fry the chopped onion and cumin in the oil for 3 minutes; add garlic, turmeric and chilli for 30 seconds.","Add the rice, lentils, diced carrot, a quarter tin of tomatoes, salt and 450 ml water. Bring to the boil, lid on, simmer gently 15–18 minutes until soft (add a splash of water if it gets thick).","While it simmers: dice cucumber and tomato with salt (kachumber), and stir a pinch of cumin and salt into the yoghurt (raita). Eat straight away."],
+   storage:"Cooked fresh — eat it all now. Don't keep cooked rice.", reheat:"No reheating — cooked fresh.", subs:["Carrot → a handful of frozen peas or spinach","Red lentils → yellow moong dal (same time)"], video:"one pot masala khichdi"},
+  {id:"chickenpulao", name:"One-pot chicken pulao with raita & kachumber", meal:"dinner", portions:1, prep:5, cook:22, idle:15, active:10, when:"evening", difficulty:"Easy", quick:true, batch:false, fresh:true,
+   equip:["One saucepan with lid","Separate board for raw meat"], ing:[["chicken",180],["rice",80],["onion",0.5],["carrots",100],["yoghurt",160],["garam",3],["turmeric",0.5],["chilli",1],["garlic",1],["oil",8],["cucumber",0.25],["freshtom",1]],
+   steps:["Cut the chicken into chunks on the raw-meat board; wash the board, knife and your hands straight after.","Fry the sliced onion in the oil 3 minutes, add the chicken, garlic, garam masala, turmeric and chilli; cook 4 minutes, stirring.","Stir in 2 tablespoons of the yoghurt, then the rinsed rice, diced carrot, salt and 200 ml water. Boil, lid on, lowest heat 15 minutes, then 5 minutes off the heat without lifting the lid.","Check the chicken is cooked through (no pink inside). Serve with the rest of the yoghurt as raita and a quick kachumber (cucumber, tomato, salt). Eat straight away."],
+   storage:"Cooked fresh — eat it all now. Don't keep cooked rice or chicken.", reheat:"No reheating — cooked fresh.", subs:["Chicken thighs → chicken breast (leaner, a little dearer)","Carrot → frozen peas"], video:"one pot chicken pulao"},
   {id:"freshdal", name:"Fresh dal tadka, 3 chapatis & kachumber", meal:"dinner", portions:1, prep:4, cook:20, idle:16, active:14, when:"evening", difficulty:"Easy", quick:true, batch:false, fresh:true,
    equip:["Saucepan","Small frying pan","Tawa or flat pan"], ing:[["lentils",100],["onion",0.25],["tomatoes",0.25],["garlic",1],["ginger",3],["turmeric",0.5],["cumin",1],["chilli",0.5],["oil",5],["atta",90],["cucumber",0.25],["freshtom",1],["lemon",5]],
    steps:["Rinse 100 g red lentils, put in a pan with 350 ml water, the tomatoes, ginger, turmeric and salt. Simmer 15–18 min (lid half on) — no stirring needed.","While it simmers, roll and cook your chapatis for tonight (3) and tomorrow's lunch roll (2) from the ready dough — about 1½ min each. (On chicken days, make tomorrow's 2 lunch chapatis with tonight's 3.)","Tadka: heat the oil, fry the pre-chopped onion 3 min, add sliced garlic, cumin and chilli for 30 seconds, pour over the dal.","Kachumber: dice cucumber and tomato, add lemon and salt. Eat straight away."],
@@ -371,11 +393,11 @@ const RECIPES = [
    steps:["Chop onions and garlic on the veg board. Cut the chicken into chunks on the raw-meat board; wash hands, board and knife afterwards.","Fry the onions in the oil for 8 minutes until golden.","Add garlic, ginger and the spices; stir 1 minute.","Add the chicken and cook 5 minutes, then the tomatoes and 150 ml water. Cover and simmer 15 minutes.","Stir in the yoghurt off the heat a spoon at a time, add the peas, and simmer 5 minutes until the chicken is cooked through (no pink inside).","Serve with rice and a quick kachumber salad (¼ cucumber, 1 tomato, lemon, salt) made on the day."],
    storage:"Cool within 1 hour. Fridge 2 days or freeze 3 months. Rice: fridge no more than 1 day or freeze straight away.", reheat:"Defrost in the fridge overnight; microwave until steaming hot throughout. Reheat only once.",
    subs:["Chicken thighs → drumsticks (cheaper, cook 10 minutes longer)","Peas → spinach"], video:"easy chicken curry recipe"},
-  {id:"oats", name:"Protein overnight oats", meal:"breakfast", portions:1, prep:3, cook:0, idle:480, active:3, when:"night", flow:[{when:"night-before",active:3,text:"Make overnight oats in a jar for tomorrow (oats, milk, yoghurt, berries)"}], difficulty:"Easy", quick:true, batch:false, fresh:true,
-   equip:["Jar or tub with lid"], ing:[["oats",80],["milk",200],["yoghurt",150],["berries",80],["honey",10]],
-   steps:["Put the oats in a jar or tub.","Stir in the milk and yoghurt until no dry oats remain.","Add the frozen berries on top — they thaw overnight.","Drizzle over the honey, close the lid and refrigerate overnight (at least 6 hours).","Eat cold, or stir and take to work in the same tub."],
+  {id:"oats", name:"Protein overnight oats", meal:"breakfast", portions:1, prep:3, cook:0, idle:480, active:3, when:"night", flow:[{when:"night-before",active:3,text:"Make overnight oats in a jar for tomorrow (oats, milk, yoghurt; slice the banana in the morning)"}], difficulty:"Easy", quick:true, batch:false, fresh:true,
+   equip:["Jar or tub with lid"], ing:[["oats",80],["milk",200],["yoghurt",150],["bananas",1],["honey",10]],
+   steps:["Put the oats in a jar or tub.","Stir in the milk and yoghurt until no dry oats remain.","In the morning, slice a banana on top.","Drizzle over the honey, close the lid and refrigerate overnight (at least 6 hours).","Eat cold, or stir and take to work in the same tub."],
    storage:"Fridge for up to 2 days. Make two jars at once to save time.", reheat:"Eat cold, or microwave 1½–2 minutes, stirring halfway.",
-   subs:["Berries → 1 grated apple or banana","Greek yoghurt → any plain yoghurt (protein will be lower)","Honey → 1 tsp sugar or leave out"], video:"overnight oats high protein recipe"},
+   subs:["Banana → 1 grated apple or a handful of berries","Greek yoghurt → any plain yoghurt (protein will be lower)","Honey → 1 tsp sugar or leave out"], video:"overnight oats high protein recipe"},
   {id:"pbporridge", name:"Peanut butter & banana porridge", meal:"breakfast", portions:1, prep:3, cook:5, idle:0, difficulty:"Easy", quick:true, batch:false, fresh:true,
    equip:["Small saucepan or microwave bowl"], ing:[["oats",70],["milk",300],["pb",15],["bananas",1],["yoghurt",100]],
    steps:["Put the oats and milk in a saucepan (or a large microwave bowl).","Simmer for 4–5 minutes, stirring, until thick (or microwave 3 minutes, stirring each minute).","Slice the banana.","Top the porridge with banana, peanut butter and a spoon of yoghurt."],
@@ -457,8 +479,8 @@ const RECIPES = [
   {id:"cottagepot", name:"Cottage cheese & berry pot", meal:"snack", portions:1, prep:2, cook:0, idle:0, difficulty:"Easy", quick:true, batch:false, fresh:true,
    equip:["Tub"], ing:[["cottage",200],["berries",80]], steps:["Put the cottage cheese in a tub and add the frozen berries; they thaw in about 30 minutes."],
    storage:"Fridge up to 1 day.", reheat:"Not needed.", subs:["Berries → banana"], video:"cottage cheese snack"},
-  {id:"boiledeggs", name:"Two boiled eggs with cucumber & carrot sticks", meal:"snack", portions:1, prep:3, cook:9, idle:8, active:2, when:"evening", flow:[{when:"morning",active:2,text:"Boil 2 eggs while you make your roll (9 min, hands-off); cool under the tap, pack with cucumber & carrot sticks"}], difficulty:"Easy", quick:true, batch:false, fresh:true,
-   equip:["Small saucepan"], ing:[["eggs",2],["cucumber",0.25],["carrots",100]], steps:["Lower the eggs into boiling water and boil 8–9 minutes for firm yolks while you make your lunch roll.","Cool under cold water, peel, and sprinkle with salt, pepper and a pinch of chilli powder.","Cut a quarter of a cucumber and a carrot into sticks to eat alongside."],
+  {id:"boiledeggs", name:"Two boiled eggs with cucumber & carrot sticks", meal:"snack", portions:1, prep:3, cook:9, idle:8, active:2, when:"evening", flow:[{when:"morning",active:2,text:"Boil 2 eggs while you make your lunch box (9 min, hands-off); cool under the tap, pack with cucumber & carrot sticks"}], difficulty:"Easy", quick:true, batch:false, fresh:true,
+   equip:["Small saucepan"], ing:[["eggs",2],["cucumber",0.25],["carrots",100]], steps:["Lower the eggs into boiling water and boil 8–9 minutes for firm yolks while you make your lunch box.","Cool under cold water, peel, and sprinkle with salt, pepper and a pinch of chilli powder.","Cut a quarter of a cucumber and a carrot into sticks to eat alongside."],
    storage:"Boiled eggs in their shells: fridge up to 2 days.", reheat:"Eat cold.", subs:["Add a banana if you are hungry"], video:"how to boil eggs"},
   {id:"roastchickpeas", name:"Masala roasted chana", meal:"snack", portions:2, prep:3, cook:30, idle:28, difficulty:"Easy", quick:false, batch:true, fresh:false,
    equip:["Roasting tray"], ing:[["chickpeas",2],["oil",10],["chilli",2],["cumin",2]],
@@ -472,8 +494,8 @@ const RECIPES = [
 /* Default 7-day plan (weekday index 0 = Monday). Slots: breakfast, lunch, dinner, snack1, snack2. Lamb is optional — not in the default plan. */
 /* Same pattern every week (weekday 0 = Monday). Two day types repeat to keep shopping short and cheap. */
 /* Fresh-daily pattern: no batch cooking, no reheating. Lunch is a cold chapati roll (no microwave on the round). */
-const VEG_DAY = {breakfast:"oats", lunch:"chanaroll", dinner:"freshdal", snack1:"yogbowl", snack2:"chanasnack"};
-const NONVEG_DAY = {breakfast:"oats", lunch:"chanaroll", dinner:"chickentikka", snack1:"yogbowl", snack2:"boiledeggs"};
+const VEG_DAY = {breakfast:"oats", lunch:"chaatbox", dinner:"khichdi", snack1:"yogbowl", snack2:"chanasnack"};
+const NONVEG_DAY = {breakfast:"oats", lunch:"chaatbox", dinner:"chickenpulao", snack1:"yogbowl", snack2:"boiledeggs"};
 const DEFAULT_PLAN = {0:VEG_DAY, 1:NONVEG_DAY, 2:NONVEG_DAY, 3:VEG_DAY, 4:NONVEG_DAY, 5:VEG_DAY, 6:NONVEG_DAY};
 const DEFAULT_EXCLUDE = ["tofu","cheddar","cottage","paneer"];
 const SLOTS = ["breakfast","lunch","dinner","snack1","snack2","snack3","snack4"];
@@ -1150,6 +1172,7 @@ const Core = (() => {
       const n = recipeNutrition(r, ING, p, cf); Object.keys(n).forEach(x => t[x] += n[x]);
       t.cost += recipeCost(r, ING, prices, p, cf); t.prep += r.fresh ? r.prep : 0;
     });
+    if (dp.outTot) { t.kcal += dp.outTot.kcal; t.protein += dp.outTot.protein; t.cost += dp.outTot.cost; }
     Object.keys(t).forEach(x => t[x] = round(t[x], x === "cost" ? 2 : 1));
     return t;
   }
@@ -1344,10 +1367,10 @@ const Core = (() => {
       r.ing.forEach(([i, q]) => need[i] = (need[i] || 0) + q / r.portions * (CARB_ING.includes(i) ? cf : 1));
       if (r.ing.some(([i]) => i === "chicken")) chicken++; if (r.ing.some(([i]) => i === "lentils") && r.meal === "dinner") dal++; if (r.cold) rolls++; }); });
     const tasks = [];
-    if (need.onion) tasks.push({id: "onion", mins: Math.ceil(need.onion) * 2, title: `Chop ${Math.ceil(need.onion)} onion${need.onion > 1 ? "s" : ""}`, detail: "Finely chop, store in an airtight box in the fridge — keeps 4 days. Saves the most time on cooking days."});
-    if (need.atta) { const g = Math.round(need.atta / 10) * 10; tasks.push({id: "dough", mins: 8, title: `Make chapati dough: ${g} g atta`, detail: `Knead with about ${Math.round(g * 0.6)} ml warm water and a pinch of salt for 5 min. Wrap tightly / airtight box in the fridge — keeps 3 days. Make the rest at your mid-week top-up.`}); }
-    if (chicken) { const g = Math.round(need.chicken); tasks.push({id: "chicken", mins: 8, title: `Marinate ${chicken} chicken portion${chicken > 1 ? "s" : ""} and freeze`, detail: `Cut ${g} g chicken into strips on the raw-meat board. Mix each 160 g portion with 2 tbsp yoghurt, ½ tsp garam masala, chilli, turmeric, salt. Freeze flat in separate bags. Wash board, knife and hands.`}); }
-    if (dal) tasks.push({id: "lentils", mins: 3, title: `Weigh out ${dal} × 100 g red lentils`, detail: "Into bags or jars, one per dal dinner — no weighing on busy evenings."});
+    if (need.onion) tasks.push({id: "onion", mins: 1, title: `Check you have ${Math.ceil(need.onion)} onion${need.onion > 1 ? "s" : ""}`, detail: "Keep them whole in a cool cupboard (not the fridge) and chop fresh each evening — takes a minute and saves fridge space."});
+    if (need.atta) { const g = Math.round(need.atta / 10) * 10; tasks.push({id: "dough", mins: 1, title: `Check you have ${g} g atta for chapati nights`, detail: "Make the dough fresh on the night (2–3 minutes) for just that dinner — nothing to store in the fridge."}); }
+    if (chicken) { const g = Math.round(need.chicken); tasks.push({id: "chicken", mins: 2, title: `Buy ${g} g fresh chicken thighs (${chicken} dinner${chicken > 1 ? "s" : ""})`, detail: `No freezer needed: buy a small pack for the next ${chicken} chicken day${chicken > 1 ? "s" : ""}, keep it sealed on the bottom shelf of the fridge and cook it by the use-by date. If a pack is bigger than you need, cook the extra that night only if you will eat it the next day.`}); }
+    if (dal) tasks.push({id: "lentils", mins: 3, title: `Weigh out ${dal} × ${Math.round((need.lentils || 0) / dal)} g red lentils${need.rice ? " (+ rice)" : ""}`, detail: "Into small bags or jars, one per khichdi dinner (rice and lentils can go in the same bag) — no weighing on busy evenings."});
     if (need.cucumber || need.freshtom) tasks.push({id: "veg", mins: 4, title: "Wash and dry salad veg", detail: "Cucumbers and tomatoes: wash, dry, keep whole in the fridge drawer (cut on the day so they stay crisp)."});
     tasks.push({id: "check", mins: 2, title: "Check stock", detail: "Yoghurt, milk, eggs, roasted chana, bananas, lemon juice; ice pack in the freezer."});
     return {tasks, minutes: tasks.reduce((s2, t) => s2 + t.mins, 0), counts: {chicken, dal, rolls}};
@@ -1397,10 +1420,10 @@ const Core = (() => {
         t = b("ready", wakeW, 10, "Wake, water & a small snack (banana)", "personal");
         t = b("train", t, tdur, (sess.place === "gym" ? "Gym: " : "Home workout: ") + sess.name, "fitness");
         t = b("shower", t, 20, "Shower & get ready for work", "personal");
-        t = b("breakfast", t, 20, "Breakfast & make lunch roll (5 min)", "meal");
+        t = b("breakfast", t, 20, "Breakfast & pack your lunch box (5 min)", "meal");
       } else {
         t = b("ready", wakeW, 30, shift ? `Get up (${shift} min earlier for today's start)` : "Get up, wash and dress", "personal");
-        t = b("breakfast", t, 20, "Breakfast & make lunch roll (5 min)", "meal");
+        t = b("breakfast", t, 20, "Breakfast & pack your lunch box (5 min)", "meal");
       }
       const leave = first.s0 - first.c - 5;
       if (status !== "busy" && leave - t >= 20) t = b("morning", t, Math.min(30, leave - t), CAREER_LABEL.morning, "career", {focus: true, ctype: "interview"});
@@ -1454,7 +1477,7 @@ const Core = (() => {
       t = b("outreach", t, al.outreach, CAREER_LABEL.outreach, "career", {focus: true, ctype: "outreach"});
       t = b("review", t, rev, CAREER_LABEL.review, "career", {focus: true, ctype: "review"});
       const free = limit - t; if (free >= 10) t = b("free", t, free, "Free time", "personal");
-      b("winddown", limit, windDown, morning ? "Wind-down: overnight oats (3 min), early bed" : "Wind-down: overnight oats for tomorrow (3 min), clothes ready, bed", "sleep");
+      if (t > limit) { const late = Math.round((t + 15 - bedW) ); b("winddown", t, 15, `Home late: overnight oats, quick wash, straight to bed (about ${Math.max(5, late)} min less sleep tonight)`, "sleep"); } else b("winddown", limit, windDown, morning ? "Wind-down: overnight oats (3 min), early bed" : "Wind-down: overnight oats for tomorrow (3 min), clothes ready, bed", "sleep");
     } else if (status === "leave" || status === "off") {
       let t = b("ready", wake, 30, "Get up, wash and dress", "personal");
       t = b("breakfast", t, 30, "Breakfast", "meal");
@@ -1725,10 +1748,10 @@ const DEFAULTS = () => ({
   settings: {
     profile: {name: "Sai Gopesh Rayudu", weight: 94, startWeight: 94, target: 75, height: 188, age: 23, sex: "male", location: "UK", activity: 1.65, goal: "standard", deficit: 0.2, deficitKcal: 800, proteinPerKg: 1.6,
       quals: "an MSc in Data Science (First Class Honours) and Microsoft DP-600, DP-700 and PL-300 certifications", qualsShort: "MSc Data Science, DP-600, DP-700, PL-300", links: ""},
-    schedule: {wake: "07:00", bed: "23:00", workStart: "09:00", workEnd: "15:30", commute: 30, prepWeekdays: [3, 6], prepMinutes: 30, workdays: [true, true, true, true, true, true, true], trainTime: "evening"},
+    schedule: {wake: "07:00", bed: "23:00", workStart: "09:00", workEnd: "15:30", commute: 30, prepWeekdays: [3, 6], prepMinutes: 15, workdays: [true, true, true, true, true, true, true], trainTime: "evening"},
     targetsOverride: null,
     diet: {schedule: C.DEFAULT_DIET.slice(), allergies: "", allergiesConfirmed: false, exclude: DEFAULT_EXCLUDE.slice()},
-    food: {budget: 50, supermarket: "", quickMode: false, animalOnNonveg: true},
+    food: {budget: 50, supermarket: "", quickMode: false, animalOnNonveg: true, dinnerBase: "rice"},
     career: {startDate: "2026-11-02", primaryTrack: "auto", extraSkills: [], cvVersions: ["Master CV", "Analyst/BI CV", "Data/Analytics Engineer CV", "Data Scientist CV", "AI Engineer CV"], weekTargets: {}},
     training: {experience: "Beginner–intermediate", increment: 2.5, startDate: null},
     theme: "auto"
@@ -1736,7 +1759,7 @@ const DEFAULTS = () => ({
   pantry: Object.assign({}, DEFAULT_PANTRY), prices: {}, planTemplate: JSON.parse(JSON.stringify(DEFAULT_PLAN)), planOverrides: {},
   favs: [], recipeVideos: {}, exVideos: {}, skills: SKILLS.map(s => ({id: s.id, level: s.level})), prepChecks: {}, shopChecks: {}, customIng: {},
   habits: [{id: "h1", name: "Hit protein target"}, {id: "h2", name: "7+ hours sleep"}, {id: "h3", name: "Foot & calf stretch after the round"}, {id: "h4", name: "2+ litres of water"}, {id: "h5", name: "Screens off by 22:30"}],
-  practiceDone: {}, backlog: [], meta: {created: new Date().toISOString(), version: 1, mealVersion: 8}
+  practiceDone: {}, backlog: [], meta: {created: new Date().toISOString(), version: 1, mealVersion: 9}
 });
 const kv = k => S.kv[k];
 function setKV(k, v) { S.kv[k] = v; Store.putKV(k, v); }
@@ -1813,7 +1836,27 @@ function sessionFor(k) {
 }
 function blocksFor(k) { const w = dayWork(k); return C.buildSchedule(k, settings().schedule, Object.assign({}, getDay(k), {status: dayStatus(k), jobs: w.jobs, lowSteps: w.steps < 9000 && !sessionFor(k)}), sessionFor(k)); }
 function planOpts() { const s = settings(); return {template: kv("planTemplate"), overrides: kv("planOverrides"), dietSched: s.diet.schedule, RECIPES_BY_ID: RBI, ING, exclude: s.diet.exclude}; }
-function dayPlanFor(k) { return C.portionPlan(C.dayPlan(k, planOpts()), RBI, ING, dayTargets(k), "proteinpot"); }
+/* Dinner base: rice or chapati. Settings default (rice / chapati / alternate), overridable per night. */
+const BASE_PAIRS = {khichdi: "dalchapati", chickenpulao: "chickenchapati"};
+const BASE_REV = Object.fromEntries(Object.entries(BASE_PAIRS).map(([a, b]) => [b, a]));
+function dinnerBase(k) {
+  const d = getDay(k); if (d.dinnerBase === "rice" || d.dinnerBase === "chapati") return d.dinnerBase;
+  const def = settings().food.dinnerBase || "rice";
+  if (def === "alternate") { const n = C.daysBetween("2026-01-05", k); return ((n % 2) + 2) % 2 === 0 ? "rice" : "chapati"; }
+  return def === "chapati" ? "chapati" : "rice";
+}
+function applyBase(dp, k) {
+  const id = dp.slots.dinner; if (!id) return dp; const want = dinnerBase(k);
+  const swap = want === "chapati" ? BASE_PAIRS[id] : BASE_REV[id];
+  if (swap && RBI[swap] && C.recipeAllowed(RBI[swap], dp.diet, ING, settings().diet.exclude)) dp.slots.dinner = swap;
+  return dp;
+}
+function baseToggle(k, scope) {
+  const cur = scope === "default" ? (settings().food.dinnerBase || "rice") : dinnerBase(k);
+  const opts = scope === "default" ? [["rice", "Rice"], ["chapati", "Chapati"], ["alternate", "Alternate days"]] : [["rice", "Rice"], ["chapati", "Chapati"]];
+  return `<div class="pill-choice" role="group" aria-label="${scope === "default" ? "Dinner base" : "Tonight's dinner base"}">${opts.map(([v, l]) => `<button aria-pressed="${cur === v}" data-act="${scope === "default" ? "setBaseDefault" : "setBaseDay"}" data-v="${v}" data-date="${k || ""}">${l}</button>`).join("")}</div>`;
+}
+
 /* "≈ 2 chapatis · 45 g rice (dry)" guidance for the day's starch scaling */
 function starchNote(r, cf) {
   if (!r) return ""; const per = id => { const x = r.ing.find(([i]) => i === id); return x ? x[1] / r.portions * cf : 0; };
@@ -1904,11 +1947,11 @@ function renderTimers() {
 let audioCtx;
 function beep() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); [0, .25, .5].forEach(d => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination); g.gain.setValueAtTime(.2, audioCtx.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + d + .2); o.start(audioCtx.currentTime + d); o.stop(audioCtx.currentTime + d + .22); }); } catch (e) {} if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
 function finishTimer(t, stopped) {
-  if (t.meta.blockId && t.meta.date) { const d = getDay(t.meta.date); const used = Math.round((Date.now() - t.started - (t.pausedMs || 0)) / 60000); d.actual = d.actual || {}; d.actual[t.meta.blockId] = Math.max(1, Math.min(used, Math.round(t.total / 60))); if (!stopped) { d.done[t.meta.blockId] = true; } saveDay(d); }
+  if (t.meta.blockId && t.meta.date) { const d = getDay(t.meta.date); const used = t.meta.phases ? Math.round((t.meta.focusSecs + (t.meta.phases[t.meta.pi].kind === "focus" ? Math.max(0, t.meta.phases[t.meta.pi].min * 60 - Math.max(0, (t.paused ? t.left * 1000 : t.end - Date.now()) / 1000)) : 0)) / 60) : Math.round((Date.now() - t.started - (t.pausedMs || 0)) / 60000); d.actual = d.actual || {}; d.actual[t.meta.blockId] = Math.max(1, Math.min(used, Math.round(t.total / 60))); if (!stopped) { d.done[t.meta.blockId] = true; } saveDay(d); }
 }
 setInterval(() => {
   let changed = false;
-  TIMERS.forEach(t => { if (t.paused || t.rang) return; const s = (t.end - Date.now()) / 1000; if (s <= 0) { t.rang = true; beep(); toast(`Time's up: ${t.label}`); finishTimer(t, false); changed = true; } });
+  TIMERS.forEach(t => { if (t.paused || t.rang) return; const s = (t.end - Date.now()) / 1000; if (s <= 0 && t.meta.phases && t.meta.pi < t.meta.phases.length - 1) { advancePhase(t); changed = true; return; } if (s <= 0) { t.rang = true; beep(); toast(`Time's up: ${t.label}`); finishTimer(t, false); changed = true; } });
   if (TIMERS.length) renderTimers(); if (changed && S.view === "today") render();
 }, 1000);
 
@@ -1984,7 +2027,6 @@ ACT.go = el => go(el.dataset.to, el.dataset.sub);
 ACT.timerStop = el => { const i = TIMERS.findIndex(t => t.id === el.dataset.id); if (i < 0) return; const t = TIMERS[i]; if (!t.rang) finishTimer(t, true); TIMERS.splice(i, 1); renderTimers(); if (S.view === "today") render(); };
 ACT.timerPause = el => { const t = TIMERS.find(x => x.id === el.dataset.id); if (!t) return; if (t.paused) { t.end = Date.now() + t.left * 1000; t.pausedMs = (t.pausedMs || 0) + (Date.now() - t.pausedAt); t.paused = false; } else { t.left = Math.max(0, (t.end - Date.now()) / 1000); t.paused = true; t.pausedAt = Date.now(); } renderTimers(); };
 ACT.timerAdd = el => { const t = TIMERS.find(x => x.id === el.dataset.id); if (!t) return; if (t.paused) t.left += 60; else t.end += 60000; t.total += 60; renderTimers(); };
-ACT.timer = el => startTimer(el.dataset.label, Number(el.dataset.min), el.dataset.block ? {blockId: el.dataset.block, date: el.dataset.date} : null);
 ACT.copyArea = () => copyText($("#copyArea").value);
 ACT.copy = el => copyText($("#" + el.dataset.target).value || $("#" + el.dataset.target).textContent);
 ACT.print = () => window.print();
@@ -2043,8 +2085,8 @@ VIEWS.today = () => {
   const k = todayKey(); const s = settings(); const n = weekNo(k);
   const t = sub("today", "day");
   const head = `<div class="top"><div class="grow"><div class="eyebrow">Week ${n} of 8 · ${esc(WEEKS[n - 1].focus)}</div><h1>${esc(prettyDate(k))}</h1></div>${dietBadge(C.dietForDate(k, s.diet.schedule))}</div>`;
-  const body = t === "week" ? todayWeek(k) : t === "templates" ? todayTemplates() : todayDay(k);
-  return head + tabs("today", [["day", "Today"], ["week", "Week ahead"], ["templates", "Schedule templates"]]) + body;
+  const body = t === "week" ? todayWeek(k) : t === "shifts" ? todayShifts() : t === "templates" ? todayTemplates() : todayDay(k);
+  return head + tabs("today", [["day", "Today"], ["week", "Week ahead"], ["shifts", "Shifts & pay"], ["templates", "Schedule templates"]]) + body;
 };
 
 function todayDay(k) {
@@ -2097,6 +2139,7 @@ function daySetupCard(k) {
   const {jobs, w, tg, sess} = daySummary(k);
   return `<div class="card"><div class="head"><h2>Today's setup</h2><button class="btn small primary" data-act="editDay" data-date="${k}">Edit</button></div>
   <div class="kv" style="grid-template-columns:auto 1fr"><span class="muted">Work</span><span>${jobs}${w.workMin ? ` <small class="muted">(${Math.floor(w.workMin / 60)}h ${w.workMin % 60 ? w.workMin % 60 + "m" : ""})</small>` : ""}</span>
+  ${payToday(k) ? `<span class="muted">Pay</span><span>≈ ${payToday(k)} <small class="muted">before tax · <a href="#today" data-act="sub" data-view="today" data-sub="shifts">shifts & pay</a></small></span>` : ""}
   <span class="muted">Steps</span><span>~${fmt(w.steps)} <small class="muted">${esc(w.stepsSource)}</small></span>
   <span class="muted">Calories</span><span>${fmt(tg.kcal)} kcal ${tg.adj ? `<small class="muted">(${tg.adj > 0 ? "+" : ""}${tg.adj} for today's activity)</small>` : ""}</span>
   <span class="muted">Workout</span><span>${sess ? esc(sess.name) + (sess.note ? ` <small class="muted">— ${esc(sess.note)}</small>` : "") : w.trainMode === "skip" ? "Skipped today" : "Recovery day"}</span></div></div>`;
@@ -2108,7 +2151,7 @@ function daySetupModal(k) {
   <h3>Postie shift</h3><label class="row" style="font-weight:600;margin:6px 0"><input type="checkbox" id="dsOff" ${w.postieOn ? "" : "checked"}> Not working as postie this day</label>
   <div class="fields"><label class="f">Start<input type="time" id="dsStart" value="${sh.start || sc.workStart}"></label><label class="f">Finish<input type="time" id="dsEnd" value="${sh.end || sc.workEnd}"></label></div>
   <h3 style="margin-top:14px">Second job</h3><label class="row" style="font-weight:600;margin:6px 0"><input type="checkbox" id="dsJ2" ${j2 ? "checked" : ""}> I'm working somewhere else this day</label>
-  <div class="fields"><label class="f">Where / what<input type="text" id="dsJ2Label" value="${esc((j2 && j2.label) || "")}" placeholder="e.g. Warehouse"></label><label class="f">Start<input type="time" id="dsJ2Start" value="${(j2 && j2.start) || "18:00"}"></label><label class="f">Finish<input type="time" id="dsJ2End" value="${(j2 && j2.end) || "21:00"}"></label>
+  <div class="fields"><label class="f">Where / what<input type="text" id="dsJ2Label" value="${esc((j2 && j2.label) || payCfg().second.name)}" placeholder="e.g. Restaurant"></label><label class="f">Start<input type="time" id="dsJ2Start" value="${(j2 && j2.start) || "18:00"}"></label><label class="f">Finish<input type="time" id="dsJ2End" value="${(j2 && j2.end) || "21:00"}"></label>
   <label class="f">Travel (min, each way)<input type="number" id="dsJ2Com" min="0" max="120" value="${j2 && j2.commute != null ? j2.commute : 20}"></label>
   <label class="f">Type of work<select id="dsJ2Type">${[["walking","Mostly walking (count it in steps)"],["standing","On my feet (shop, warehouse, kitchen)"],["desk","Sitting / desk"]].map(([v, l]) => `<option value="${v}" ${(j2 && j2.type || "standing") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
   <h3 style="margin-top:14px">Steps</h3><p class="muted" style="font-size:13px">Leave blank to estimate from your hours (${fmt(C.BASE_STEPS[settings().profile.activity] || 15000)} on a standard round, scaled for longer or shorter shifts). Steps you log in the check-in replace this.</p>
@@ -2168,9 +2211,9 @@ function todayMeals(k) {
   return `<div class="card"><div class="head"><h2>Meals</h2>${dietBadge(dp.diet)}</div>${pre}
   ${dp.swapped.length ? `<div class="note" style="margin-bottom:8px">${dp.swapped.length} meal(s) were swapped automatically to follow today's diet rule.</div>` : ""}
   ${dp.carb !== 1 ? `<div class="note info" style="margin-bottom:6px;font-size:13px">Today's rice, chapati and oat portions are ×${dp.carb} to match your ${esc(C.GOALS[settings().profile.goal] ? C.GOALS[settings().profile.goal].label.split(" (")[0].toLowerCase() : "calorie")} target — dal, chana, chicken, eggs and dahi stay full size.</div>` : ""}
-  ${SLOTS.map(slot => { const r = RBI[dp.slots[slot]]; if (!r) return ""; const n = C.recipeNutrition(r, ING, 1, dp.carb); const st = meals[slot]; const sn = starchNote(r, dp.carb);
+  ${SLOTS.map(slot => { const r = RBI[dp.slots[slot]]; if (!r) return outRow(k, dp, slot); const n = C.recipeNutrition(r, ING, 1, dp.carb); const st = meals[slot]; const sn = starchNote(r, dp.carb);
     return `<div class="meal"><div><div class="slot">${SLOT_LABEL[slot]}</div><button class="btn ghost" style="padding:0;font-weight:600;text-align:left" data-act="openRecipe" data-id="${r.id}">${esc(r.name)}</button><div class="muted" style="font-size:13px">${fmt(n.kcal)} kcal · ${fmt(n.protein)} g protein · ${gbp(C.recipeCost(r, ING, kv("prices"), 1, dp.carb))}${r.fresh ? ` · ${r.prep + r.cook} min` : " · batch-cooked"}${r.cold ? " · eat cold" : ""}${sn ? `<br><b style="color:var(--ink)">Portion: ${esc(sn)}</b>` : ""}</div></div>
-    <div class="row" style="flex-direction:column;align-items:flex-end;gap:4px"><button class="btn small" data-act="mealState" data-date="${k}" data-slot="${slot}" aria-pressed="${st === "eaten"}">${st === "eaten" ? "Eaten ✓" : st === "prepared" ? "Prepared — mark eaten" : "Mark eaten"}</button><button class="btn ghost small" data-act="swapMeal" data-date="${k}" data-slot="${slot}">Swap</button></div></div>`; }).join("")}
+    <div class="row" style="flex-direction:column;align-items:flex-end;gap:4px"><button class="btn small" data-act="mealState" data-date="${k}" data-slot="${slot}" aria-pressed="${st === "eaten"}">${st === "eaten" ? "Eaten ✓" : st === "prepared" ? "Prepared — mark eaten" : "Mark eaten"}</button><button class="btn ghost small" data-act="swapMeal" data-date="${k}" data-slot="${slot}">Swap</button>${["breakfast","lunch","dinner","snack1","snack2"].includes(slot) ? `<button class="btn ghost small" data-act="openOut" data-date="${k}" data-slot="${slot}">Eating out</button>` : ""}${slot === "dinner" && (BASE_PAIRS[r.id] || BASE_REV[r.id]) ? baseToggle(k, "day") : ""}</div></div>`; }).join("")}
   ${(() => { const f = C.dayFlow(k, dayPlanFor, RBI); const thaw = f.morning.filter(x => x.active === 0); return `<div class="note info" style="margin-top:8px"><b>Cooking today: about ${f.total} min</b> — morning ${f.minutes.morning}, evening ${f.minutes.evening}, tonight ${f.minutes.night}. No reheating: lunch is eaten cold, dinner is cooked fresh.${thaw.length ? `<br><b>This morning:</b> ${thaw.map(x => esc(x.text)).join("; ")}.` : ""}${f.night.length ? `<br><b>Tonight:</b> ${f.night.map(x => esc(x.text)).join("; ")}.` : ""} <a href="#food" data-act="go" data-to="food" data-sub="prep">Step by step</a></div>`; })()}
   <hr><div class="kv"><span>Calories</span>${meter(tt.kcal, tg.kcal, "meal")}<span>${fmt(tt.kcal)} / ${fmt(tg.kcal)}</span><span>Protein</span>${meter(tt.protein, tg.protein)}<span>${fmt(tt.protein)} / ${tg.protein} g</span></div>
   <div class="row" style="margin-top:8px"><span class="muted" style="font-size:14px">Estimated food cost today ${gbp(tt.cost)} · hands-on cooking ${tt.prep} min</span><span class="sp"></span><label class="row" style="font-size:13px;font-weight:600"><input type="checkbox" data-on="quickMode" ${settings().food.quickMode ? "checked" : ""}> Quick-meal mode</label></div>
@@ -2196,7 +2239,9 @@ function todayCheckin(k) {
   <label class="f">Sleep last night (h)<input type="number" step="0.25" min="0" max="14" value="${c.sleep ?? ""}" data-on="checkin" data-date="${k}" data-f="sleep"></label>
   <label class="f">Energy (1–5)<input type="number" min="1" max="5" value="${c.energy ?? ""}" data-on="checkin" data-date="${k}" data-f="energy"></label>
   <label class="f">Soreness (1–5)<input type="number" min="1" max="5" value="${c.soreness ?? ""}" data-on="checkin" data-date="${k}" data-f="soreness"></label>
-  <label class="f">Steps<input type="number" min="0" step="100" value="${c.steps ?? ""}" data-on="checkin" data-date="${k}" data-f="steps"></label></div>
+  <label class="f">Steps<input type="number" min="0" step="100" value="${c.steps ?? ""}" data-on="checkin" data-date="${k}" data-f="steps"></label>
+  <label class="f">Daytime sleepiness (1 alert – 5 nodding off)<input type="number" min="1" max="5" value="${c.sleepy ?? ""}" data-on="checkin" data-date="${k}" data-f="sleepy"></label>
+  <label class="f">Nap today (min)<input type="number" min="0" max="180" step="5" value="${c.nap ?? ""}" data-on="checkin" data-date="${k}" data-f="nap"></label></div>
   <hr><h3 style="margin-bottom:4px">Habits</h3>${hs.map(h => `<label class="row" style="padding:4px 0;font-weight:500"><input type="checkbox" data-on="habit" data-date="${k}" data-id="${h.id}" ${d.habits && d.habits[h.id] ? "checked" : ""}> ${esc(h.name)}</label>`).join("")}
   <hr><label class="f">Notes<textarea data-on="dayNotes" data-date="${k}" placeholder="Anything worth remembering today">${esc(d.notes || "")}</textarea></label></div>`;
 }
@@ -2632,15 +2677,15 @@ ACT.csvWorkouts = () => saveFile("workout-sets.csv", C.toCSV(recs("workout").fla
 function trainRecovery() {
   const k = todayKey(); const days = [...Array(14)].map((_, i) => C.addDays(k, -13 + i)); const rows = days.map(d => ({d, c: getDay(d).checkin || {}}));
   const vals = f => rows.map(r => r.c[f]).filter(v => v != null); const avg = a => a.length ? C.round(a.reduce((s, v) => s + v, 0) / a.length, 1) : null;
-  const sl = avg(vals("sleep")), en = avg(vals("energy")), so = avg(vals("soreness")), stp = avg(vals("steps"));
+  const sl = avg(vals("sleep")), en = avg(vals("energy")), so = avg(vals("soreness")), stp = avg(vals("steps")), sy = avg(vals("sleepy"));
   const advice = [];
   if (sl != null && sl < 7) advice.push("Average sleep is under 7 hours. Protect bedtime — the schedule trims study time first, never sleep.");
   if (so != null && so >= 4) advice.push("Soreness is high. Use the easier alternatives for a week and drop one set per exercise.");
   if (en != null && en <= 2) advice.push("Energy is low. Check you are eating near your calorie target, and consider a lighter week (deload).");
   if (!advice.length) advice.push(sl == null ? "Log sleep, energy and soreness in Today's check-in to get recovery advice." : "Recovery looks fine. Keep progressing gradually.");
-  return `<div class="card"><div class="stats"><div class="stat"><b>${sl ?? "–"}</b><span>Avg sleep (h)</span></div><div class="stat"><b>${en ?? "–"}</b><span>Avg energy /5</span></div><div class="stat"><b>${so ?? "–"}</b><span>Avg soreness /5</span></div><div class="stat"><b>${stp != null ? fmt(stp) : "–"}</b><span>Avg steps</span></div></div>
+  return `<div class="card"><div class="stats"><div class="stat"><b>${sl ?? "–"}</b><span>Avg sleep (h)</span></div><div class="stat"><b>${sy ?? "–"}</b><span>Avg sleepiness /5</span></div><div class="stat"><b>${en ?? "–"}</b><span>Avg energy /5</span></div><div class="stat"><b>${so ?? "–"}</b><span>Avg soreness /5</span></div><div class="stat"><b>${stp != null ? fmt(stp) : "–"}</b><span>Avg steps</span></div></div>
   ${advice.map(a => `<div class="note" style="margin-top:10px">${esc(a)}</div>`).join("")}</div>
-  <div class="card" style="margin-top:14px"><h2>Sleep, last 14 days</h2>${lineChart(rows.map(r => ({x: C.parse(r.d).getDate() + "", y: r.c.sleep ?? null})).filter(p => p.y != null), {target: 7.5, label: "Sleep hours", empty: "No sleep logged yet."})}</div>`;
+  <div class="card" style="margin-top:14px"><h2>Sleep, last 14 days</h2>${lineChart(rows.map(r => ({x: C.parse(r.d).getDate() + "", y: r.c.sleep ?? null})).filter(p => p.y != null), {target: 7.5, label: "Sleep hours", empty: "No sleep logged yet."})}</div>${sleepyCard(k)}`;
 }
 
 /* ===== Food ===== */
@@ -2672,7 +2717,7 @@ ACT.swapMeal = el => openModal(swapModal, el.dataset.date, el.dataset.slot);
 function swapModal(k, slot) {
   const diet = C.dietForDate(k, settings().diet.schedule); const cur = dayPlanFor(k).slots[slot]; const group = C.slotGroup(SLOT_MEAL[slot]); const quick = settings().food.quickMode;
   const list = Object.values(RBI).filter(r => C.slotGroup(r.meal) === group && C.recipeAllowed(r, diet, ING, settings().diet.exclude) && (!quick || r.quick || !r.fresh || r.prep <= 15)).sort((a, b) => C.recipeCost(a, ING, kv("prices")) - C.recipeCost(b, ING, kv("prices")));
-  return `${modalHead("Swap " + SLOT_LABEL[slot].toLowerCase(), `${shortDate(k)} · ${dietLabel(diet)}${quick ? " · quick-meal mode" : ""}`)}<p class="muted" style="font-size:14px">Only meals that follow this day's diet rule are shown, cheapest first.</p>
+  return `${modalHead("Swap " + SLOT_LABEL[slot].toLowerCase(), `${shortDate(k)} · ${dietLabel(diet)}${quick ? " · quick-meal mode" : ""}`)}<div class="note info" style="margin-bottom:8px">Can't carry this meal or eating at work? <button class="btn small" data-act="openOut" data-date="${k}" data-slot="${slot}">I'll be out — pick what I'll eat</button></div><p class="muted" style="font-size:14px">Only meals that follow this day's diet rule are shown, cheapest first.</p>
   <ul class="list">${list.map(r => { const n = C.recipeNutrition(r, ING); return `<li><div class="grow"><div class="t1">${esc(r.name)} ${r.id === cur ? '<span class="badge acc">Current</span>' : ""}</div><div class="t2">${fmt(n.kcal)} kcal · ${fmt(n.protein)} g protein · ${gbp(C.recipeCost(r, ING, kv("prices")))} · ${r.fresh ? r.prep + r.cook + " min" : "batch-cooked"}</div></div><button class="btn small" data-act="doSwap" data-date="${k}" data-slot="${slot}" data-id="${r.id}">Choose</button><button class="btn ghost small" data-act="doSwap" data-date="${k}" data-slot="${slot}" data-id="${r.id}" data-all="1" title="Use this every ${C.DAY_NAMES[C.weekday(k)]}">Every ${C.DAY_SHORT[C.weekday(k)]}</button></li>`; }).join("")}</ul>`;
 }
 ACT.doSwap = el => { const k = el.dataset.date, slot = el.dataset.slot, id = el.dataset.id;
@@ -2682,11 +2727,11 @@ ACT.doSwap = el => { const k = el.dataset.date, slot = el.dataset.slot, id = el.
 
 function foodWeek() {
   const ws = fWeek(); const plans = weekPlans(ws); const viol = C.planViolations(plans, RBI, ING); const tk = todayKey(); const shop = weekShop(ws);
-  return `<div class="row" style="margin-bottom:12px"><button class="btn small" data-act="foodWeek" data-d="-7">← Previous</button><b>Week of ${shortDate(ws)}</b><button class="btn small" data-act="foodWeek" data-d="7">Next →</button><span class="sp"></span><button class="btn small" data-act="cheapPlan">Generate cheapest plan</button><button class="btn small" data-act="resetWeek">Reset week</button></div>
+  return `<div class="row" style="margin-bottom:12px"><button class="btn small" data-act="foodWeek" data-d="-7">← Previous</button><b>Week of ${shortDate(ws)}</b><button class="btn small" data-act="foodWeek" data-d="7">Next →</button><span class="sp"></span><span class="muted" style="font-size:13px">Dinner:</span>${baseToggle(null, "default")}<button class="btn small" data-act="cheapPlan">Generate cheapest plan</button><button class="btn small" data-act="resetWeek">Reset week</button></div>
   <div class="note ${viol.length ? "bad" : "good"}" style="margin-bottom:12px">${viol.length ? `${viol.length} meal(s) break the diet rules — open them to swap.` : `All ${plans.reduce((s, p) => s + Object.values(p.slots).filter(Boolean).length, 0)} meals checked: no meat, fish or eggs on Monday, Thursday or Saturday.`} Shopping ${gbp(shop.total)} · food eaten this week worth ${gbp(shop.valueUsed)}.</div>
   <div class="weekgrid">${plans.map(dp => { const t = C.dayTotals(dp, RBI, ING, kv("prices"));
     return `<div class="daycol ${dp.diet} ${dp.date === tk ? "today" : ""}"><div style="font-weight:700">${C.DAY_NAMES[C.weekday(dp.date)]}</div><div class="muted" style="font-size:12px;margin-bottom:4px">${shortDate(dp.date)}</div>${dietBadge(dp.diet)}
-    ${SLOTS.filter(sl => dp.slots[sl] || !["snack3","snack4"].includes(sl)).map(sl => { const r = RBI[dp.slots[sl]]; return `<div class="m"><div class="muted" style="font-size:11px;font-weight:700">${SLOT_LABEL[sl].replace(" (take to work)", "")}</div>${r ? `<button data-act="openRecipe" data-id="${r.id}">${esc(r.name)}</button>` : "–"} <button data-act="swapMeal" data-date="${dp.date}" data-slot="${sl}" aria-label="Swap" style="color:var(--muted)">⇄</button></div>`; }).join("")}
+    ${SLOTS.filter(sl => dp.slots[sl] || !["snack3","snack4"].includes(sl)).map(sl => { const r = RBI[dp.slots[sl]]; return `<div class="m"><div class="muted" style="font-size:11px;font-weight:700">${SLOT_LABEL[sl].replace(" (take to work)", "")}</div>${r ? `<button data-act="openRecipe" data-id="${r.id}">${esc(r.name)}</button>` : dp.out && dp.out[sl] ? `<button data-act="openOut" data-date="${dp.date}" data-slot="${sl}">Out: ${esc(outLabel(dp.out[sl]))}</button>` : "–"} <button data-act="swapMeal" data-date="${dp.date}" data-slot="${sl}" aria-label="Swap" style="color:var(--muted)">⇄</button></div>`; }).join("")}
     <div class="m" style="font-size:12px">${fmt(t.kcal)} kcal · ${fmt(t.protein)} g P · ${gbp(t.cost)}${dp.carb !== 1 ? `<br>Starch ×${dp.carb}` : ""}</div></div>`; }).join("")}</div>`;
 }
 ACT.foodWeek = el => { S.ui.foodWeek = C.addDays(fWeek(), +el.dataset.d); render(); };
@@ -2835,7 +2880,7 @@ function foodPrep() {
   const sect = (title, when, list) => list.length ? `<h3 style="margin-top:12px">${title} <span class="muted" style="font-weight:500">· ${f.minutes[when]} min</span></h3>${list.map((x, i) => { const id = when + i; const tm = /dal/i.test(x.name) && when === "evening" ? 18 : /tikka/i.test(x.name) && when === "evening" ? 12 : /egg/i.test(x.name) ? 9 : 0;
     return `<div class="chk ${fc[id] ? "done" : ""}"><input type="checkbox" data-on="flowCheck" data-key="${fk}" data-id="${id}" ${fc[id] ? "checked" : ""} aria-label="Done"><div><div class="ttl" style="font-weight:600">${esc(x.text)}</div><div class="muted" style="font-size:13px">${x.forDay !== k ? "For " + C.DAY_NAMES[C.weekday(x.forDay)] + " · " : ""}${x.active ? x.active + " min hands-on" : "10 seconds"}${x.cold ? " · eaten cold, no reheating" : ""} · <button class="btn ghost small" style="padding:0" data-act="openRecipe" data-id="${x.recipe}">recipe</button></div></div>${tm ? `<button class="btn small" data-act="timer" data-label="${esc(x.name)}" data-min="${tm}">⏱ ${tm} min</button>` : "<span></span>"}</div>`; }).join("")}` : "";
   const batch = Object.values(dayPlanFor(k).slots).some(id => RBI[id] && !RBI[id].fresh);
-  return `<div class="note bad" style="margin-bottom:12px"><b>Food safety:</b> keep your lunch roll cold — insulated bag with an ice pack, eat within 4 hours (never leave it in a warm van). Thaw chicken in the fridge, cook it until no pink remains, use a separate board for raw meat and wash up straight after. Chopped onions and dough keep 3–4 days in airtight boxes in the fridge.</div>
+  return `<div class="note bad" style="margin-bottom:12px"><b>Food safety:</b> keep your lunch roll cold — insulated bag with an ice pack, eat within 4 hours (never leave it in a warm van). Keep raw chicken sealed on the bottom shelf and cook it by the use-by date, until no pink remains; use a separate board for raw meat and wash up straight after. Dinners are cooked fresh and eaten straight away — don't keep cooked rice. Opened tins: covered tub in the fridge, 2 days.</div>
   <div class="grid g2"><div class="card"><div class="head"><h2>Cooking on ${C.DAY_NAMES[C.weekday(k)]}</h2><span class="badge fit">≈ ${f.total} min</span></div>
   <div class="row" style="margin-bottom:6px"><button class="btn small" data-act="flowDay" data-d="-1">← Previous day</button><b>${shortDate(k)}</b><button class="btn small" data-act="flowDay" data-d="1">Next day →</button>${dietBadge(C.dietForDate(k, settings().diet.schedule))}</div>
   <p class="muted" style="font-size:13px">Everything is cooked fresh on the day — no batch cooking, nothing to reheat. Times assume your chopped onions and dough are ready from ingredient prep.</p>
@@ -2992,6 +3037,7 @@ VIEWS.settings = () => {
   <div class="card"><h2>Diet & allergies</h2><div class="tbl"><table><tbody>${C.DAY_NAMES.map((d, i) => `<tr><td>${d}</td><td><select data-on="dietDay" data-i="${i}" aria-label="${d} diet"><option value="veg" ${s.diet.schedule[i] === "veg" ? "selected" : ""}>Vegetarian — no meat, fish or eggs</option><option value="nonveg" ${s.diet.schedule[i] === "nonveg" ? "selected" : ""}>Chicken, eggs & lamb allowed</option></select></td></tr>`).join("")}</tbody></table></div>
   <label class="f" style="margin-top:10px">Allergies, intolerances or other restrictions<textarea data-on="allergies" placeholder="e.g. none / peanuts / lactose / dislike mushrooms">${esc(s.diet.allergies)}</textarea></label>
   <p style="font-size:14px;margin-top:8px"><b>Exclude ingredients</b> (meals using them are never planned):</p><div class="pill-choice">${["pb","paneer","tofu","cottage","cheddar","mushrooms","milk","yoghurt","lamb","bread","wraps"].map(i => `<button aria-pressed="${ex.includes(i)}" data-act="toggleExclude" data-id="${i}">${esc(ING[i].name.split(" (")[0].split(",")[0])}</button>`).join("")}</div>
+  <p style="font-size:14px;margin-top:10px"><b>Dinner with rice or chapati?</b> Portions follow your goal automatically; switch any single night on Today.</p>${baseToggle(null, "default")}
   <label class="row" style="margin-top:10px;font-weight:600"><input type="checkbox" data-on="allergyOk" ${s.diet.allergiesConfirmed ? "checked" : ""}> I've checked: these allergies and exclusions are complete</label></div>
 
   <div class="card"><h2>Career & training settings</h2><div class="fields"><label class="f">Training experience<select data-on="trainExp">${["Beginner","Beginner–intermediate","Intermediate"].map(x => `<option ${s.training.experience === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
@@ -3514,6 +3560,221 @@ If photos are unclear (lighting, clothing, angle), say so in summary and lower c
   S.ui.bcBusy = false; render();
 };
 
+ACT.setBaseDay = el => { const d = getDay(el.dataset.date); d.dinnerBase = el.dataset.v; saveDay(d); toast(el.dataset.v === "rice" ? "Rice tonight — portion adjusted to your goal" : "Chapatis tonight — portion adjusted to your goal"); MODAL.fn ? renderModal() : render(); };
+ACT.setBaseDefault = el => { settings().food.dinnerBase = el.dataset.v; saveSettings(); toast(el.dataset.v === "alternate" ? "Dinner: rice and chapati on alternate days" : `Dinner: ${el.dataset.v} by default`); render(); };
+/* ===== Focus blocks & sleepiness ===== */
+const MOVES = ["Stand up, walk for 2 minutes and drink a glass of water", "10 slow squats, then splash cold water on your face", "Step outside or to a window for daylight and fresh air", "Stretch: shoulders, calves and hips — 30 seconds each", "Walk up and down the stairs twice", "Refill your water and stand while you plan the next block"];
+function focusCfg() { return Object.assign({on: true, work: 30, brk: 5}, settings().focus || {}); }
+function startFocus(label, totalMin, meta) {
+  const c = focusCfg(); const phases = []; let left = Math.max(1, Math.round(totalMin)); let n = 0;
+  while (left > 0) { const w = Math.min(c.work, left); phases.push({kind: "focus", min: w}); left -= w; n++; if (left > 0) phases.push({kind: "move", min: c.brk}); }
+  const cycles = phases.filter(p => p.kind === "focus").length;
+  const t = startTimer(`Focus 1/${cycles} · ${label}`, phases[0].min, Object.assign({}, meta, {phases, pi: 0, base: label, cycles, focusSecs: 0}));
+  t.total = totalMin * 60; return t;
+}
+function advancePhase(t) {
+  const m = t.meta; const cur = m.phases[m.pi]; if (cur.kind === "focus") m.focusSecs += cur.min * 60;
+  m.pi++; const nx = m.phases[m.pi]; const fi = m.phases.slice(0, m.pi + 1).filter(p => p.kind === "focus").length;
+  t.end = Date.now() + nx.min * 60000; t.left = nx.min * 60; t.rang = false;
+  if (nx.kind === "move") { const mv = MOVES[(fi + new Date().getDate()) % MOVES.length]; t.label = `Move break · ${mv}`; toast(`Break: ${mv}`); }
+  else { t.label = `Focus ${fi}/${m.cycles} · ${m.base}`; toast(`Back to focus: ${m.base}`); }
+  beep();
+}
+ACT.timer = el => {
+  const date = el.dataset.date, id = el.dataset.block, min = Number(el.dataset.min);
+  const blk = id && date ? blocksFor(date).find(b => b.id === id) : null;
+  if (blk && blk.cat === "career" && focusCfg().on && min > focusCfg().work) return startFocus(el.dataset.label, min, {blockId: id, date});
+  startTimer(el.dataset.label, min, id ? {blockId: id, date} : null);
+};
+ON.focusCfg = el => { const c = focusCfg(); const f = el.dataset.f; c[f] = f === "on" ? el.checked : Math.max(f === "work" ? 10 : 2, Math.min(f === "work" ? 90 : 20, Number(el.value) || c[f])); settings().focus = c; saveSettings(); render(); };
+function sleepyInsights(days) {
+  const rows = days.map(d => { const day = getDay(d); const c = day.checkin || {}; let w = null; try { w = dayWork(d); } catch (e) {}
+    let base = null; try { base = dinnerBase(C.addDays(d, -1)); } catch (e) {}
+    return {d, sleepy: c.sleepy, sleep: c.sleep, nap: c.nap, long: w ? w.workMin >= 540 || w.steps >= 20000 : null, base}; }).filter(r => r.sleepy != null);
+  const avg = a => a.length ? C.round(a.reduce((s, r) => s + r.sleepy, 0) / a.length, 1) : null;
+  const cmp = (label, a, b, la, lb) => ({label, a: avg(a), b: avg(b), na: a.length, nb: b.length, la, lb});
+  return {n: rows.length, avg: avg(rows), rows, tests: [
+    cmp("Sleep the night before", rows.filter(r => r.sleep != null && r.sleep < 7), rows.filter(r => r.sleep != null && r.sleep >= 7), "under 7 h", "7 h or more"),
+    cmp("Work that day", rows.filter(r => r.long), rows.filter(r => r.long === false), "long day or 20k+ steps", "normal day"),
+    cmp("Dinner the night before", rows.filter(r => r.base === "rice"), rows.filter(r => r.base === "chapati"), "rice", "chapati")]};
+}
+function sleepyCard(k) {
+  const days = [...Array(28)].map((_, i) => C.addDays(k, -27 + i)); const s = sleepyInsights(days); const c = focusCfg();
+  const ready = t => t.na >= 3 && t.nb >= 3;
+  const lines = s.tests.map(t => ready(t) ? `<li><b>${esc(t.label)}:</b> ${esc(t.la)} → ${t.a}/5 sleepy (${t.na} days) vs ${esc(t.lb)} → ${t.b}/5 (${t.nb} days)${Math.abs(t.a - t.b) >= 0.7 ? ` <span class="badge ${t.a > t.b ? "warn" : "veg"}">${t.a > t.b ? "likely cause" : "helps"}</span>` : ""}</li>` : `<li class="muted"><b>${esc(t.label)}:</b> needs at least 3 days of each to compare</li>`).join("");
+  const tips = [];
+  const t0 = s.tests[0]; if (ready(t0) && t0.a - t0.b >= 0.7) tips.push("Short nights are the clearest link — protect 7+ hours before anything else, and take a 10–20 minute nap (before 3 pm) on short-sleep days.");
+  const t1 = s.tests[1]; if (ready(t1) && t1.a - t1.b >= 0.7) tips.push("Long or high-step days make you sleepier: plan active tasks (applications, speaking answers aloud) for those evenings and keep reading for lighter days.");
+  const t2 = s.tests[2]; if (ready(t2) && Math.abs(t2.a - t2.b) >= 0.7) tips.push(`You feel less sleepy after ${t2.a > t2.b ? "chapati" : "rice"} dinners — consider setting that as your default in Settings › Diet.`);
+  const recent = s.rows.filter(r => r.d >= C.addDays(k, -6)); const rAvg = recent.length ? recent.reduce((a, r) => a + r.sleepy, 0) / recent.length : null; const rSleep = recent.filter(r => r.sleep != null);
+  if (recent.length >= 5 && rAvg >= 3.5 && rSleep.length >= 4 && rSleep.every(r => r.sleep >= 7)) tips.push("You've been very sleepy most days this week despite 7+ hours in bed. Worth mentioning to your GP — they can check for things like sleep apnoea, low iron or thyroid issues.");
+  return `<div class="card" style="margin-top:14px"><div class="head"><h2>What's making me sleepy?</h2>${s.avg != null ? `<span class="badge">${s.avg}/5 avg · ${s.n} days</span>` : ""}</div>
+  ${s.n ? `<ul style="font-size:14px;padding-left:18px">${lines}</ul>` : `<p class="empty">Rate your daytime sleepiness (1–5) in Today's check-in for a week or two; this card then compares sleepy days with your sleep, work and dinners.</p>`}
+  ${tips.map(t => `<div class="note" style="margin-top:8px">${esc(t)}</div>`).join("")}
+  <hr><h3>Focus blocks</h3><p class="muted" style="font-size:13px">Career timers on Today split into focus blocks with a short move break between them.</p>
+  <div class="fields"><label class="row" style="font-weight:600"><input type="checkbox" data-on="focusCfg" data-f="on" ${c.on ? "checked" : ""}> Use focus blocks</label><label class="f">Focus (min)<input type="number" min="10" max="90" value="${c.work}" data-on="focusCfg" data-f="work"></label><label class="f">Move break (min)<input type="number" min="2" max="20" value="${c.brk}" data-on="focusCfg" data-f="brk"></label></div>
+  <p class="muted" style="font-size:13px;margin-top:8px">If you feel sleepy while driving, pull over somewhere safe, have a coffee and nap 15 minutes before going on.</p></div>`;
+}
+/* ===== Eating out: meals you can't carry ===== */
+/* Typical UK shop portions — ESTIMATES; check the label and edit with a custom item if yours differs. flags drive the veg-day rule. */
+const OUT_ITEMS = [
+  {id: "banana", name: "Banana", kcal: 105, protein: 1.3, cost: 0.20, flags: []},
+  {id: "apple", name: "Apple", kcal: 80, protein: 0.4, cost: 0.30, flags: []},
+  {id: "yogpot", name: "Plain Greek-style yoghurt pot (150 g)", kcal: 130, protein: 15, cost: 0.90, flags: []},
+  {id: "proteinyog", name: "High-protein yoghurt pot (≈20 g protein)", kcal: 150, protein: 20, cost: 1.25, flags: []},
+  {id: "milk", name: "Semi-skimmed milk, 500 ml bottle", kcal: 235, protein: 17.5, cost: 0.95, flags: []},
+  {id: "nuts", name: "Salted peanuts or roasted chana, small pack (50 g)", kcal: 280, protein: 13, cost: 0.80, flags: []},
+  {id: "falafel", name: "Falafel & houmous wrap", kcal: 480, protein: 15, cost: 3.25, flags: []},
+  {id: "beansoup", name: "Bean or lentil soup + bread roll", kcal: 380, protein: 16, cost: 2.50, flags: []},
+  {id: "vegcurry", name: "Chana or dal curry with rice (ready meal, no paneer)", kcal: 550, protein: 18, cost: 3.50, flags: []},
+  {id: "beansalad", name: "Bean or chickpea salad pot", kcal: 300, protein: 12, cost: 2.50, flags: []},
+  {id: "chickwrap", name: "Chicken salad wrap or sandwich", kcal: 420, protein: 30, cost: 3.25, flags: ["meat", "chicken"]},
+  {id: "chickpieces", name: "Cooked chicken pieces pack (≈120 g)", kcal: 190, protein: 36, cost: 2.50, flags: ["meat", "chicken"]},
+  {id: "chickrice", name: "Chicken & rice pot", kcal: 500, protein: 32, cost: 3.75, flags: ["meat", "chicken"]},
+  {id: "eggpot", name: "Boiled egg pot (2 eggs)", kcal: 150, protein: 13, cost: 1.80, flags: ["egg"]},
+  {id: "staffveg", name: "Restaurant staff meal — vegetarian (estimate)", kcal: 700, protein: 22, cost: 0, flags: []},
+  {id: "staffchicken", name: "Restaurant staff meal with chicken (estimate)", kcal: 750, protein: 38, cost: 0, flags: ["meat", "chicken"]}
+];
+const OUT_BY_ID = Object.fromEntries(OUT_ITEMS.map(i => [i.id, i]));
+function outItemOK(it, diet) { return diet !== "veg" || !(it.flags || []).some(f => ["meat", "chicken", "lamb", "fish", "egg"].includes(f)); }
+function outFor(k) {
+  const d = getDay(k), o = d.out || {}, diet = C.dietForDate(k, settings().diet.schedule); const slots = {}; let kcal = 0, protein = 0, cost = 0, n = 0;
+  Object.entries(o).forEach(([slot, e]) => {
+    if (!e) return; const parts = [];
+    (e.items || []).forEach(({id, qty}) => { const it = OUT_BY_ID[id]; if (!it || !(qty > 0) || !outItemOK(it, diet)) return; parts.push({name: it.name, qty, kcal: it.kcal * qty, protein: it.protein * qty, cost: it.cost * qty}); });
+    (e.custom || []).forEach(c => parts.push({name: c.name, qty: 1, kcal: +c.kcal || 0, protein: +c.protein || 0, cost: +c.cost || 0}));
+    if (!parts.length) return;
+    const t = parts.reduce((a, p) => ({kcal: a.kcal + p.kcal, protein: a.protein + p.protein, cost: a.cost + p.cost}), {kcal: 0, protein: 0, cost: 0});
+    slots[slot] = Object.assign({parts}, t); kcal += t.kcal; protein += t.protein; cost += t.cost; n++;
+  });
+  return {slots, kcal: Math.round(kcal), protein: C.round(protein, 1), cost: C.round(cost, 2), n};
+}
+const outLabel = o => o.parts.map(p => (p.qty > 1 ? p.qty + "× " : "") + p.name.split(" (")[0]).join(" + ");
+function dayPlanFor(k) {
+  const dp = C.dayPlan(k, planOpts()); dp.slots = Object.assign({}, dp.slots); applyBase(dp, k);
+  const o = outFor(k); const tg = Object.assign({}, dayTargets(k));
+  if (o.n) { Object.keys(o.slots).forEach(s => dp.slots[s] = null); tg.kcal = Math.max(0, tg.kcal - o.kcal); tg.protein = Math.max(0, tg.protein - o.protein); }
+  const r = C.portionPlan(dp, RBI, ING, tg, "proteinpot");
+  if (o.n) { r.out = o.slots; r.outTot = {kcal: o.kcal, protein: o.protein, cost: o.cost}; }
+  return r;
+}
+function outRow(k, dp, slot) {
+  const o = dp.out && dp.out[slot]; if (!o) return ""; const st = (getDay(k).meals || {})[slot];
+  return `<div class="meal"><div><div class="slot">${SLOT_LABEL[slot]} · <span class="badge acc">Eating out</span></div><div style="font-weight:600">${esc(outLabel(o))}</div><div class="muted" style="font-size:13px">${fmt(o.kcal)} kcal · ${fmt(o.protein, 1)} g protein · ${gbp(o.cost)} · your other meals were resized to fit</div></div>
+  <div class="row" style="flex-direction:column;align-items:flex-end;gap:4px"><button class="btn small" data-act="outEaten" data-date="${k}" data-slot="${slot}" aria-pressed="${st === "eaten"}">${st === "eaten" ? "Eaten ✓" : "Mark eaten"}</button><button class="btn ghost small" data-act="openOut" data-date="${k}" data-slot="${slot}">Edit</button></div></div>`;
+}
+function outModal(k, slot) {
+  const diet = C.dietForDate(k, settings().diet.schedule); const d = getDay(k); const cur = (d.out && d.out[slot]) || {items: [], custom: []};
+  if (!S.ui.outDraft || S.ui.outDraft.k !== k || S.ui.outDraft.slot !== slot) S.ui.outDraft = {k, slot, items: Object.fromEntries((cur.items || []).map(i => [i.id, i.qty])), custom: (cur.custom || []).map(c => Object.assign({}, c))};
+  const dr = S.ui.outDraft; const items = OUT_ITEMS.filter(it => outItemOK(it, diet));
+  const tot = items.reduce((a, it) => { const q = dr.items[it.id] || 0; return {kcal: a.kcal + it.kcal * q, protein: a.protein + it.protein * q, cost: a.cost + it.cost * q}; }, {kcal: 0, protein: 0, cost: 0});
+  dr.custom.forEach(c => { tot.kcal += +c.kcal || 0; tot.protein += +c.protein || 0; tot.cost += +c.cost || 0; });
+  const planned = RBI[C.dayPlan(k, planOpts()).slots[slot]];
+  return `${modalHead(`${SLOT_LABEL[slot].replace(" (take to work)", "")} out — ${shortDate(k)}`, dietLabel(diet))}
+  <p class="muted" style="font-size:14px">Pick what you'll eat or buy instead of ${planned ? esc(planned.name) : "the planned meal"}. Your meals at home that day are resized so the day still lands on your calorie and protein targets. Values are typical estimates — use "Something else" for exact label numbers.${diet === "veg" ? " Today is vegetarian: only items without meat, fish or eggs are shown." : ""}</p>
+  <ul class="list">${items.map(it => { const q = dr.items[it.id] || 0; return `<li><div class="grow"><div class="t1">${esc(it.name)}</div><div class="t2">${it.kcal} kcal · ${it.protein} g protein · ${it.cost ? gbp(it.cost) : "free"}</div></div><div class="row" style="flex-wrap:nowrap"><button class="btn small" data-act="outQty" data-id="${it.id}" data-d="-1" aria-label="Less ${esc(it.name)}" ${q ? "" : "disabled"}>−</button><b style="min-width:18px;text-align:center">${q}</b><button class="btn small" data-act="outQty" data-id="${it.id}" data-d="1" aria-label="More ${esc(it.name)}">+</button></div></li>`; }).join("")}</ul>
+  <h3 style="margin-top:12px">Something else</h3>${dr.custom.map((c, i) => `<div class="row" style="margin:4px 0"><span class="grow">${esc(c.name)} · ${+c.kcal || 0} kcal · ${+c.protein || 0} g · ${gbp(+c.cost || 0)}</span><button class="btn ghost small" data-act="outRmCustom" data-i="${i}" aria-label="Remove">✕</button></div>`).join("")}
+  <div class="fields"><label class="f wide">What<input type="text" id="ocName" placeholder="e.g. Veg biryani at work"></label><label class="f">kcal<input type="number" id="ocK" min="0" max="3000"></label><label class="f">Protein g<input type="number" id="ocP" min="0" max="200" step="0.5"></label><label class="f">Cost £<input type="number" id="ocC" min="0" step="0.01" value="0"></label></div>
+  <button class="btn small" style="margin-top:6px" data-act="outAddCustom">Add item</button>
+  <div class="note info" style="margin-top:12px"><b>This meal: ${fmt(tot.kcal)} kcal · ${fmt(tot.protein, 1)} g protein · ${gbp(tot.cost)}</b></div>
+  <div class="row" style="margin-top:14px">${d.out && d.out[slot] ? `<button class="btn" data-act="outClear" data-date="${k}" data-slot="${slot}">Back to the planned meal</button>` : ""}<span class="sp"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" data-act="outSave" ${tot.kcal > 0 ? "" : "disabled"}>Save</button></div>`;
+}
+ACT.openOut = el => { S.ui.outDraft = null; openModal(outModal, el.dataset.date, el.dataset.slot); };
+ACT.outQty = el => { const dr = S.ui.outDraft; dr.items[el.dataset.id] = Math.max(0, Math.min(9, (dr.items[el.dataset.id] || 0) + Number(el.dataset.d))); renderModal(); };
+ACT.outAddCustom = () => { const name = $("#ocName").value.trim(), kc = Number($("#ocK").value), p = Number($("#ocP").value || 0), c = Number($("#ocC").value || 0);
+  if (!name || !(kc > 0 && kc <= 3000)) return toast("Add a name and calories (1–3000)."); if (!(p >= 0 && p <= 200) || !(c >= 0)) return toast("Check protein and cost.");
+  S.ui.outDraft.custom.push({name, kcal: kc, protein: p, cost: c}); renderModal(); };
+ACT.outRmCustom = el => { S.ui.outDraft.custom.splice(+el.dataset.i, 1); renderModal(); };
+ACT.outSave = () => { const dr = S.ui.outDraft; const d = getDay(dr.k); d.out = Object.assign({}, d.out);
+  d.out[dr.slot] = {items: Object.entries(dr.items).filter(([, q]) => q > 0).map(([id, qty]) => ({id, qty})), custom: dr.custom};
+  if (d.meals) d.meals[dr.slot] = null; saveDay(d); S.ui.outDraft = null; closeModal(); toast("Saved — your other meals were resized to fit the day"); };
+ACT.outClear = el => { const d = getDay(el.dataset.date); if (d.out) delete d.out[el.dataset.slot]; if (d.meals) d.meals[el.dataset.slot] = null; delRec("food:" + el.dataset.date + ":" + el.dataset.slot); saveDay(d); S.ui.outDraft = null; closeModal(); toast("Back to the planned meal"); };
+ACT.outEaten = el => { const k = el.dataset.date, slot = el.dataset.slot; const d = getDay(k); d.meals = d.meals || {}; const id = "food:" + k + ":" + slot;
+  if (d.meals[slot] === "eaten") { d.meals[slot] = null; delRec(id); }
+  else { const o = outFor(k).slots[slot]; if (!o) return; d.meals[slot] = "eaten"; putRec({id, type: "food", date: k, slot, name: "Out: " + outLabel(o), kcal: o.kcal, protein: o.protein, carbs: 0, fat: 0, fibre: 0, portions: 1, cost: o.cost}); }
+  saveDay(d); render(); };
+
+/* ===== Shifts & pay ===== */
+function payCfg() { const P = settings().pay || {}; return {main: Object.assign({name: "Postie", rate: null, brk: 0, otAfter: null, otRate: null}, P.main || {}), second: Object.assign({name: "Restaurant", rate: null, brk: 0, otAfter: null, otRate: null, commute: 20, type: "standing"}, P.second || {})}; }
+function shiftsFor(k) {
+  const d = getDay(k), w = dayWork(k), P = payCfg(); const tpl = w.tpl || {};
+  return w.jobs.map(j => { const key = j.label === "Postie" ? "main" : "second"; const src = key === "main" ? (d.shift ? "entered" : tpl.shift ? "weekly default" : "usual pattern") : (d.job2 ? "entered" : "weekly default");
+    const log = (d.worked || {})[key] || {}; const start = log.start || j.start, end = log.end || j.end; const brk = log.brk != null ? log.brk : P[key].brk;
+    return {k, key, label: key === "main" ? P.main.name : (j.label || P.second.name), start, end, brk, extra: +log.extra || 0, status: log.status || (k <= todayKey() ? "estimated" : "planned"), src, edited: !!(log.start || log.end)}; });
+}
+function shiftPay(s) {
+  const P = payCfg()[s.key]; let m = C.toMin(s.end) - C.toMin(s.start); if (m <= 0) m += 1440; m = Math.max(0, m - (s.brk || 0)); const h = m / 60;
+  if (s.status === "missed") return {h: 0, pay: 0, rated: !!P.rate};
+  if (!P.rate) return {h, pay: s.extra, rated: false};
+  const ot = P.otAfter && P.otRate ? Math.max(0, h - P.otAfter) : 0;
+  return {h, pay: C.round((h - ot) * P.rate + ot * P.otRate + s.extra, 2), rated: true, ot};
+}
+function paySince() { return (settings().pay || {}).since || todayKey(); }
+function payPeriod(from, to) {
+  const out = {h: 0, pay: 0, byJob: {}, n: 0, est: 0, missing: false}; if (from < paySince()) from = paySince();
+  for (let k = from; k <= to; k = C.addDays(k, 1)) shiftsFor(k).forEach(s => { const p = shiftPay(s); if (s.status === "missed") return;
+    const j = (out.byJob[s.label] = out.byJob[s.label] || {h: 0, pay: 0, n: 0}); j.h += p.h; j.pay += p.pay; j.n++; out.h += p.h; out.pay += p.pay; out.n++; if (s.status === "estimated" || s.status === "planned") out.est++; if (!p.rated) out.missing = true; });
+  out.h = C.round(out.h, 1); out.pay = C.round(out.pay, 2); Object.values(out.byJob).forEach(j => { j.h = C.round(j.h, 1); j.pay = C.round(j.pay, 2); });
+  return out;
+}
+const hm = h => `${Math.floor(h)}h${Math.round((h % 1) * 60) ? " " + Math.round((h % 1) * 60) + "m" : ""}`;
+function todayShifts() {
+  const k = todayKey(), P = payCfg(), ws = C.weekStart(k), we = C.addDays(ws, 6), ms = k.slice(0, 8) + "01";
+  const me = C.addDays(C.key(new Date(C.parse(ms).getFullYear(), C.parse(ms).getMonth() + 1, 1)), -1);
+  const thisW = payPeriod(ws, k), restW = k < we ? payPeriod(C.addDays(k, 1), we) : {pay: 0, h: 0}, lastW = payPeriod(C.addDays(ws, -7), C.addDays(ws, -1)), mon = payPeriod(ms, k);
+  const num = (key, f, l, step, ph) => `<label class="f">${l}<input type="number" min="0" step="${step}" value="${P[key][f] ?? ""}" placeholder="${ph || ""}" data-on="payCfg" data-key="${key}" data-f="${f}"></label>`;
+  const up = [...Array(14)].map((_, i) => C.addDays(k, i)).flatMap(shiftsFor); const past = [...Array(14)].map((_, i) => C.addDays(k, -14 + i)).filter(d => d >= paySince()).flatMap(shiftsFor).reverse();
+  const row = (s, pastRow) => { const p = shiftPay(s); return `<li><div class="grow"><div class="t1">${shortDate(s.k)} · ${esc(s.label)} ${s.start}–${s.end}${s.status === "missed" ? ' <span class="badge warn">Not worked</span>' : s.status === "confirmed" ? ' <span class="badge veg">Confirmed</span>' : ""}</div><div class="t2">${s.status === "missed" ? "—" : hm(p.h)}${s.brk ? ` (after ${s.brk} min unpaid break)` : ""}${p.rated && s.status !== "missed" ? ` · ${gbp(p.pay)}` : ""}${s.extra ? ` incl. ${gbp(s.extra)} tips/extra` : ""} · ${esc(s.src)}${s.edited ? " · actual times" : ""}</div></div>
+    <div class="row" style="flex-wrap:nowrap">${pastRow && s.status !== "confirmed" && s.status !== "missed" ? `<button class="btn small" data-act="shiftConfirm" data-date="${s.k}" data-key="${s.key}">✓ Worked</button>` : ""}<button class="btn ghost small" data-act="${pastRow ? "shiftLog" : "editDay"}" data-date="${s.k}" data-key="${s.key}">${pastRow ? "Edit" : "Change"}</button></div></li>`; };
+  return `<div class="grid g2"><div class="card"><div class="head"><h2>Pay</h2><span class="badge">before tax</span></div>
+  ${!P.main.rate && !P.second.rate ? `<div class="note" style="margin-bottom:8px">Add your hourly rates below to see pay — hours are tracked already.</div>` : ""}
+  <div class="stats"><div class="stat"><b>${gbp(thisW.pay)}</b><span>This week so far · ${hm(thisW.h)}</span></div><div class="stat"><b>${gbp(thisW.pay + restW.pay)}</b><span>This week incl. planned</span></div><div class="stat"><b>${gbp(lastW.pay)}</b><span>Last week · ${hm(lastW.h)}</span></div><div class="stat"><b>${gbp(mon.pay)}</b><span>${C.parse(k).toLocaleDateString("en-GB", {month: "long"})} so far · ${hm(mon.h)}</span></div></div>
+  ${Object.keys(mon.byJob).length ? `<div class="tbl" style="margin-top:10px"><table><thead><tr><th>This month</th><th class="num">Shifts</th><th class="num">Hours</th><th class="num">Pay</th></tr></thead><tbody>${Object.entries(mon.byJob).map(([n, j]) => `<tr><td>${esc(n)}</td><td class="num">${j.n}</td><td class="num">${j.h}</td><td class="num">${gbp(j.pay)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+  ${mon.est ? `<p class="muted" style="font-size:13px;margin-top:8px">${mon.est} shift${mon.est > 1 ? "s" : ""} this month ${mon.est > 1 ? "are" : "is"} still estimated from your planned or usual hours — tap ✓ Worked or Edit below so the totals match your payslip.</p>` : ""}
+  <div class="row" style="margin-top:8px"><label class="row" style="font-size:13px;font-weight:600">Track pay from <input type="date" value="${paySince()}" data-on="paySince" style="max-width:160px" aria-label="Track pay from"></label><span class="sp"></span><button class="btn small" data-act="csvShifts">Export shifts CSV</button></div></div>
+  <div class="card"><h2>Add a shift</h2><p class="muted" style="font-size:13px">Add shifts as soon as you know them — the timetable, workout length and calories for that day adjust automatically.</p>
+  <div class="fields"><label class="f">Date<input type="date" id="shD" value="${C.addDays(k, 1)}"></label><label class="f">Job<select id="shJ"><option value="main">${esc(P.main.name)}</option><option value="second">${esc(P.second.name)}</option></select></label>
+  <label class="f">Start<input type="time" id="shS" value="${settings().schedule.workStart}"></label><label class="f">Finish<input type="time" id="shE" value="${settings().schedule.workEnd}"></label></div>
+  <div class="row" style="margin-top:8px"><button class="btn primary" data-act="shiftAdd">Add shift</button><button class="btn" data-act="shiftOff">Not working at ${esc(P.main.name)} that day</button></div>
+  <p class="muted" style="font-size:12px;margin-top:6px">Shifts finishing after midnight: enter 23:59 here, then use Edit after the shift to record the real finish time for pay.</p></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h2>Next 14 days</h2><ul class="list">${up.length ? up.map(s => row(s, false)).join("") : `<li class="empty">No shifts planned.</li>`}</ul></div>
+  <div class="card"><h2>Last 14 days</h2><ul class="list">${past.length ? past.map(s => row(s, true)).join("") : `<li class="empty">No shifts yet.</li>`}</ul></div></div>
+  <div class="card" style="margin-top:14px"><h2>Your jobs & pay rates</h2><div class="grid g2" style="gap:18px">
+  <div><h3>${esc(P.main.name)}</h3><div class="fields">${num("main", "rate", "Hourly rate £", "0.01", "e.g. 12.50")}${num("main", "brk", "Unpaid break (min)", "5")}${num("main", "otAfter", "Overtime after (h/day)", "0.5", "optional")}${num("main", "otRate", "Overtime rate £/h", "0.01", "optional")}</div><p class="muted" style="font-size:13px;margin-top:6px">Usual hours ${settings().schedule.workStart}–${settings().schedule.workEnd}; set working days in Settings.</p></div>
+  <div><h3>Second job</h3><div class="fields"><label class="f">Name<input type="text" value="${esc(P.second.name)}" data-on="payCfg" data-key="second" data-f="name"></label>${num("second", "rate", "Hourly rate £", "0.01", "e.g. 11.50")}${num("second", "brk", "Unpaid break (min)", "5")}${num("second", "commute", "Travel each way (min)", "5")}
+  <label class="f">Type of work<select data-on="payCfg" data-key="second" data-f="type">${[["standing", "On my feet"], ["walking", "Mostly walking"], ["desk", "Sitting"]].map(([v, l]) => `<option value="${v}" ${P.second.type === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>${num("second", "otAfter", "Overtime after (h/day)", "0.5", "optional")}${num("second", "otRate", "Overtime rate £/h", "0.01", "optional")}</div></div></div>
+  <p class="muted" style="font-size:13px;margin-top:8px">Pay is gross (before tax, National Insurance and pension) and includes any tips or extras you record. Check it against your payslips.</p></div>`;
+}
+ON.payCfg = el => { const p = Object.assign({}, settings().pay || {}); const key = el.dataset.key, f = el.dataset.f; p[key] = Object.assign({}, payCfg()[key], p[key] || {});
+  if (f === "name" || f === "type") p[key][f] = el.value.trim() || payCfg()[key][f]; else { const v = el.value === "" ? null : Number(el.value); if (v != null && !(v >= 0 && v <= 1000)) return toast("Enter a number between 0 and 1000."); p[key][f] = v; }
+  if (!p.since) p.since = todayKey(); settings().pay = p; saveSettings(); render(); };
+ON.paySince = el => { if (!el.value) return; const p = Object.assign({}, settings().pay || {}); p.since = el.value; settings().pay = p; saveSettings(); toast(`Tracking pay from ${shortDate(el.value)}`); render(); };
+ACT.shiftAdd = () => { const k = $("#shD").value, j = $("#shJ").value, st = $("#shS").value, en = $("#shE").value; const P = payCfg();
+  if (!k || !st || !en) return toast("Pick a date, start and finish."); if (C.toMin(en) <= C.toMin(st)) return toast("Finish must be after start (for shifts past midnight, enter 23:59).");
+  const d = getDay(k); const w = dayWork(k);
+  if (j === "main") { const o = w.job2; if (o && C.toMin(st) < C.toMin(o.end) && C.toMin(en) > C.toMin(o.start)) return toast("That overlaps your " + (o.label || "second job") + " shift."); d.shift = {off: false, start: st, end: en}; }
+  else { const pm = w.jobs.find(x => x.label === "Postie"); if (pm && C.toMin(st) < C.toMin(pm.end) && C.toMin(en) > C.toMin(pm.start)) return toast("That overlaps your " + P.main.name + " shift — change or remove that first."); d.job2 = {label: P.second.name, start: st, end: en, commute: P.second.commute, type: P.second.type}; }
+  if (d.status === "off" || d.status === "work") delete d.status; saveDay(d); toast(`Shift added for ${shortDate(k)} — that day's plan has been adjusted`); render(); };
+ACT.shiftOff = () => { const k = $("#shD").value; if (!k) return toast("Pick a date first."); const d = getDay(k); const w = dayWork(k); d.shift = Object.assign({}, d.shift || {start: settings().schedule.workStart, end: settings().schedule.workEnd}, {off: true}); if (d.status === "work") delete d.status; saveDay(d); toast(`${shortDate(k)}: no ${payCfg().main.name} shift`); render(); };
+ACT.shiftConfirm = el => { const d = getDay(el.dataset.date); d.worked = Object.assign({}, d.worked); d.worked[el.dataset.key] = Object.assign({}, d.worked[el.dataset.key], {status: "confirmed"}); saveDay(d); render(); };
+ACT.shiftLog = el => openModal(shiftLogModal, el.dataset.date, el.dataset.key);
+function shiftLogModal(k, key) {
+  const s = shiftsFor(k).find(x => x.key === key); if (!s) return modalHead("Shift not found");
+  return `${modalHead(`${esc(s.label)} · ${shortDate(k)}`, "Record what you actually worked")}<div class="fields">
+  <label class="f">Actual start<input type="time" id="slS" value="${s.start}"></label><label class="f">Actual finish<input type="time" id="slE" value="${s.end}"></label>
+  <label class="f">Unpaid break (min)<input type="number" id="slB" min="0" max="240" step="5" value="${s.brk || 0}"></label><label class="f">Tips / extra £<input type="number" id="slX" min="0" step="0.01" value="${s.extra || ""}"></label></div>
+  <p class="muted" style="font-size:13px">A finish earlier than the start counts as after midnight.</p>
+  <div class="row" style="margin-top:12px"><button class="btn danger" data-act="shiftMissed" data-date="${k}" data-key="${key}">Didn't work this shift</button><span class="sp"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" data-act="shiftLogSave" data-date="${k}" data-key="${key}">Save</button></div>`;
+}
+ACT.shiftLogSave = el => { const st = $("#slS").value, en = $("#slE").value, b = Number($("#slB").value || 0), x = Number($("#slX").value || 0);
+  if (!st || !en) return toast("Enter start and finish."); if (!(b >= 0 && b <= 240) || !(x >= 0 && x <= 2000)) return toast("Check the break and extra amounts.");
+  const d = getDay(el.dataset.date); d.worked = Object.assign({}, d.worked); d.worked[el.dataset.key] = {status: "confirmed", start: st, end: en, brk: b, extra: x}; saveDay(d); closeModal(); toast("Shift saved"); };
+ACT.shiftMissed = el => { const d = getDay(el.dataset.date); d.worked = Object.assign({}, d.worked); d.worked[el.dataset.key] = {status: "missed"}; saveDay(d); closeModal(); toast("Marked as not worked"); };
+ACT.csvShifts = () => { const rows = []; const ds = recs("day").map(d => d.date).concat([todayKey()]).sort(); if (!ds.length) return; const from = paySince();
+  for (let k = from; k <= C.addDays(todayKey(), 30); k = C.addDays(k, 1)) shiftsFor(k).forEach(s => { const p = shiftPay(s); rows.push({date: k, job: s.label, start: s.start, end: s.end, brk: s.brk, hours: C.round(p.h, 2), rate: payCfg()[s.key].rate ?? "", extra: s.extra, pay: p.rated ? p.pay : "", status: s.status}); });
+  saveFile("shifts-and-pay.csv", C.toCSV(rows, [{label: "Date", key: "date"}, {label: "Job", key: "job"}, {label: "Start", key: "start"}, {label: "Finish", key: "end"}, {label: "Unpaid break (min)", key: "brk"}, {label: "Paid hours", key: "hours"}, {label: "Hourly rate £", key: "rate"}, {label: "Tips/extra £", key: "extra"}, {label: "Gross pay £", key: "pay"}, {label: "Status", key: "status"}])); };
+function payToday(k) { const ss = shiftsFor(k).filter(s => s.status !== "missed"); if (!ss.length) return ""; const ps = ss.map(shiftPay); if (!ps.some(p => p.rated)) return ""; return gbp(ps.reduce((a, p) => a + p.pay, 0)); }
+
 (async function boot() {
   await Store.open();
   const loaded = await Store.loadAll();
@@ -3561,12 +3822,19 @@ If photos are unclear (lighting, clothing, angle), say so in summary and lower c
     S.kv.meta = Object.assign({}, S.kv.meta, {mealVersion: 6}); ["settings", "meta"].forEach(k => Store.putKV(k, S.kv[k])); S.migratedGoals = true;
   }
   // v8: fresh daily cooking — no batch cooking, no reheating; cold lunch rolls; short ingredient prep
+  if (!first && ((S.kv.meta || {}).mealVersion || 1) < 9) {
+    const today9 = todayKey();
+    S.kv.planTemplate = JSON.parse(JSON.stringify(DEFAULT_PLAN));
+    const o9 = Object.assign({}, S.kv.planOverrides || {}); Object.keys(o9).forEach(k => { if (k >= today9) delete o9[k]; }); S.kv.planOverrides = o9;
+    ss.schedule.prepMinutes = 15;
+    S.kv.meta = Object.assign({}, S.kv.meta, {mealVersion: 9}); ["planTemplate", "planOverrides", "settings", "meta"].forEach(k => Store.putKV(k, S.kv[k])); S.migratedSimple = true;
+  }
   if (!first && ((S.kv.meta || {}).mealVersion || 1) < 8) {
     const today = todayKey();
     S.kv.planTemplate = JSON.parse(JSON.stringify(DEFAULT_PLAN));
     const o = Object.assign({}, S.kv.planOverrides || {}); Object.keys(o).forEach(k => { if (k >= today) delete o[k]; }); S.kv.planOverrides = o;
     if (!ss.schedule.prepMinutes || ss.schedule.prepMinutes > 45) ss.schedule.prepMinutes = 30;
-    S.kv.meta = Object.assign({}, S.kv.meta, {mealVersion: 8}); ["planTemplate", "planOverrides", "settings", "meta"].forEach(k => Store.putKV(k, S.kv[k])); S.migratedFresh = true;
+    S.kv.meta = Object.assign({}, S.kv.meta, {mealVersion: 9}); ["planTemplate", "planOverrides", "settings", "meta"].forEach(k => Store.putKV(k, S.kv[k])); S.migratedFresh = true;
   }
   // v7: plan start date, weekly working pattern, workout time
   if (!ss.training.startDate) { ss.training.startDate = first ? todayKey() : (ss.career.startDate || todayKey()); Store.putKV("settings", ss); }
@@ -3577,6 +3845,7 @@ If photos are unclear (lighting, clothing, angle), say so in summary and lower c
   S.view = viewFromHash(location.hash) || "today"; render();
   document.documentElement.dataset.ready = "1";
   if (first) toast("Welcome — your plan is set up from your profile. Data stays on this device.");
+  else if (S.migratedSimple) toast("Meals simplified: chaat salad lunches, one-pot khichdi or chicken pulao dinners — no chapatis, no freezer.");
   else if (S.migratedFresh) toast("Meals switched to fresh daily cooking (~25 min a day), cold lunch rolls, no reheating.");
   else if (S.migratedGoals) toast("New: goal modes (incl. aggressive fat loss) in Settings, and a muscle + abs training programme.");
   else if (S.migratedSteps) toast("Updated for ~15,000 steps a day: target ≈2,500 kcal with an 800 kcal deficit.");
