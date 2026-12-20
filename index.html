@@ -1782,28 +1782,47 @@ function weekNo(k) { const d = C.daysBetween(settings().career.startDate, k); re
 function weekTargets(n) { const w = WEEKS[n - 1]; return Object.assign({}, w.targets, (settings().career.weekTargets || {})[n] || {}); }
 /* Status for a date: an explicit choice for that date wins, otherwise your weekly working pattern. */
 /* What work looks like on a date: postie shift (or not) + optional second job + steps. Date settings win, then the weekday default, then your usual pattern. */
+/* Jobs: any number. "main" (first) keeps the usual weekly pattern from your schedule; every other job is shift-based. */
+function workJobs() {
+  const s = settings(); const D = {rate: null, brk: 0, otAfter: null, otRate: null, commute: 20, type: "standing", archived: false};
+  if (Array.isArray(s.jobs) && s.jobs.length) return s.jobs.map((j, i) => Object.assign({}, D, i === 0 ? {name: "Postie", type: "walking"} : {name: "Job " + (i + 1)}, j, i === 0 ? {id: "main"} : {}));
+  const P = s.pay || {};
+  return [Object.assign({}, D, {name: "Postie", type: "walking"}, P.main || {}, {id: "main"}), Object.assign({}, D, {name: "Restaurant"}, P.second || {}, {id: "second"}), Object.assign({}, D, {id: "j3", name: "Job 3"})];
+}
+const jobName = j => j.id === "main" ? workJobs()[0].name : (j.label || "Job");
+function jobShiftFor(d, tpl, j) {
+  const js = d.jobShifts || {}; if (Object.prototype.hasOwnProperty.call(js, j.id)) return js[j.id];
+  if (j.id === "second" && d.job2 !== undefined) return d.job2;
+  const ts = tpl.jobShifts || {}; if (Object.prototype.hasOwnProperty.call(ts, j.id)) return ts[j.id];
+  if (j.id === "second" && tpl.job2) return tpl.job2;
+  return null;
+}
 function dayWork(k) {
   const d = getDay(k), sc = settings().schedule, prof = settings().profile, wd = C.weekday(k);
   const tpl = (sc.dayTemplates || {})[wd] || {};
-  const shift = d.shift || tpl.shift || null; const job2 = d.job2 !== undefined ? d.job2 : (tpl.job2 || null);
+  const shift = d.shift || tpl.shift || null;
   const postieOn = shift ? !shift.off : !(sc.workdays && sc.workdays[wd] === false);
-  const jobs = [];
+  const jobs = []; const L = workJobs();
   const pStart = (shift && shift.start) || sc.workStart, pEnd = (shift && shift.end) || sc.workEnd;
-  if (postieOn) jobs.push({label: "Postie", main: true, start: pStart, end: pEnd, commute: sc.commute});
-  if (job2 && job2.start && job2.end) jobs.push({label: job2.label || "Second job", main: !postieOn, start: job2.start, end: job2.end, commute: job2.commute == null ? 20 : Number(job2.commute), type: job2.type || "standing"});
+  if (postieOn) jobs.push({id: "main", label: "Postie", main: true, start: pStart, end: pEnd, commute: sc.commute, type: L[0].type || "walking"});
+  L.slice(1).forEach(j => { if (j.archived && k > todayKey()) return; const s = jobShiftFor(d, tpl, j);
+    if (s && s.start && s.end) jobs.push({id: j.id, label: j.name || "Job", main: false, start: s.start, end: s.end, commute: j.commute == null ? 20 : Number(j.commute), type: j.type || "standing"}); });
+  if (!postieOn && jobs.length) jobs.slice().sort((a, b) => C.toMin(a.start) - C.toMin(b.start))[0].main = true;
   const mins = j => Math.max(0, C.toMin(j.end) - C.toMin(j.start));
   const workMin = jobs.reduce((s, j) => s + mins(j), 0);
   const stdMin = Math.max(60, C.toMin(sc.workEnd) - C.toMin(sc.workStart));
   const base = C.BASE_STEPS[prof.activity] || 15000;
-  const postieMin = postieOn ? mins(jobs[0]) : 0;
+  jobs.sort((a, b) => C.toMin(a.start) - C.toMin(b.start));
+  const postieMin = postieOn ? mins(jobs.find(j => j.id === "main")) : 0;
+  const others = jobs.filter(j => j.id !== "main");
   let steps, stepsSource;
   if (d.checkin && d.checkin.steps != null) { steps = d.checkin.steps; stepsSource = "logged"; }
   else if (d.expSteps != null) { steps = d.expSteps; stepsSource = "planned"; }
   else if (tpl.expSteps != null) { steps = tpl.expSteps; stepsSource = "weekday default"; }
-  else { steps = Math.round((postieOn ? base * Math.min(1.6, Math.max(0.4, postieMin / stdMin)) : 6000) + (job2 && job2.type === "walking" ? mins(job2) / 60 * 2500 : 0)); steps = Math.round(steps / 500) * 500; stepsSource = "estimated from your hours"; }
-  const standHours = job2 && (job2.type || "standing") === "standing" && job2.start && job2.end ? mins(job2) / 60 : 0;
+  else { steps = Math.round((postieOn ? base * Math.min(1.6, Math.max(0.4, postieMin / stdMin)) : 6000) + others.filter(j => j.type === "walking").reduce((s, j) => s + mins(j) / 60 * 2500, 0)); steps = Math.round(steps / 500) * 500; stepsSource = "estimated from your hours"; }
+  const standHours = others.filter(j => j.type === "standing").reduce((s, j) => s + mins(j) / 60, 0);
   const lastEnd = jobs.length ? Math.max(...jobs.map(j => C.toMin(j.end))) : 0;
-  return {jobs, postieOn, job2, steps, stepsSource, standHours, workMin, lastEnd, trainMode: d.trainMode || "auto", tpl};
+  return {jobs, postieOn, job2: others[0] || null, others, steps, stepsSource, standHours, workMin, lastEnd, trainMode: d.trainMode || "auto", tpl};
 }
 function dayStatus(k) { const d = getDay(k); if (d.status) return d.status; return dayWork(k).jobs.length ? "work" : "off"; }
 /* Short version of a session for long or very active days: main lifts first, max 2 sets, one ab exercise. */
@@ -2132,7 +2151,7 @@ function goalAlerts(k) {
 }
 function daySummary(k) {
   const w = dayWork(k), tg = dayTargets(k), sess = sessionFor(k), st = dayStatus(k);
-  const jobs = w.jobs.length ? w.jobs.map(j => `${esc(j.label)} ${j.start}–${j.end}`).join(" + ") : STATUS_LABEL[st] || "Day off";
+  const jobs = w.jobs.length ? w.jobs.map(j => `${esc(jobName(j))} ${j.start}–${j.end}`).join(" + ") : STATUS_LABEL[st] || "Day off";
   return {jobs, w, tg, sess, st};
 }
 function daySetupCard(k) {
@@ -2146,14 +2165,14 @@ function daySetupCard(k) {
 }
 ACT.editDay = el => openModal(daySetupModal, el.dataset.date);
 function daySetupModal(k) {
-  const d = getDay(k), w = dayWork(k), sc = settings().schedule, wd = C.weekday(k); const sh = d.shift || w.tpl.shift || {}; const j2 = (d.job2 !== undefined ? d.job2 : w.tpl.job2) || null;
+  const d = getDay(k), w = dayWork(k), sc = settings().schedule, wd = C.weekday(k); const sh = d.shift || w.tpl.shift || {}; const L = workJobs();
+  const extra = L.slice(1).filter(j => !j.archived || w.jobs.some(x => x.id === j.id));
   return `${modalHead("Day setup", prettyDate(k))}
-  <h3>Postie shift</h3><label class="row" style="font-weight:600;margin:6px 0"><input type="checkbox" id="dsOff" ${w.postieOn ? "" : "checked"}> Not working as postie this day</label>
+  <h3>${esc(L[0].name)} shift</h3><label class="row" style="font-weight:600;margin:6px 0"><input type="checkbox" id="dsOff" ${w.postieOn ? "" : "checked"}> Not working at ${esc(L[0].name)} this day</label>
   <div class="fields"><label class="f">Start<input type="time" id="dsStart" value="${sh.start || sc.workStart}"></label><label class="f">Finish<input type="time" id="dsEnd" value="${sh.end || sc.workEnd}"></label></div>
-  <h3 style="margin-top:14px">Second job</h3><label class="row" style="font-weight:600;margin:6px 0"><input type="checkbox" id="dsJ2" ${j2 ? "checked" : ""}> I'm working somewhere else this day</label>
-  <div class="fields"><label class="f">Where / what<input type="text" id="dsJ2Label" value="${esc((j2 && j2.label) || payCfg().second.name)}" placeholder="e.g. Restaurant"></label><label class="f">Start<input type="time" id="dsJ2Start" value="${(j2 && j2.start) || "18:00"}"></label><label class="f">Finish<input type="time" id="dsJ2End" value="${(j2 && j2.end) || "21:00"}"></label>
-  <label class="f">Travel (min, each way)<input type="number" id="dsJ2Com" min="0" max="120" value="${j2 && j2.commute != null ? j2.commute : 20}"></label>
-  <label class="f">Type of work<select id="dsJ2Type">${[["walking","Mostly walking (count it in steps)"],["standing","On my feet (shop, warehouse, kitchen)"],["desk","Sitting / desk"]].map(([v, l]) => `<option value="${v}" ${(j2 && j2.type || "standing") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+  ${extra.map(j => { const s = jobShiftFor(d, w.tpl, j); return `<h3 style="margin-top:14px">${esc(j.name)}</h3><label class="row" style="font-weight:600;margin:6px 0"><input type="checkbox" class="dsJob" data-id="${j.id}" id="dsJ_${j.id}" ${s && s.start ? "checked" : ""}> Working at ${esc(j.name)} this day</label>
+  <div class="fields"><label class="f">Start<input type="time" id="dsJS_${j.id}" value="${(s && s.start) || "18:00"}"></label><label class="f">Finish<input type="time" id="dsJE_${j.id}" value="${(s && s.end) || "22:00"}"></label></div>`; }).join("")}
+  <p class="muted" style="font-size:13px;margin-top:6px">Travel time, type of work and pay for each job are set in Today › Shifts & pay, where you can also add more jobs.</p>
   <h3 style="margin-top:14px">Steps</h3><p class="muted" style="font-size:13px">Leave blank to estimate from your hours (${fmt(C.BASE_STEPS[settings().profile.activity] || 15000)} on a standard round, scaled for longer or shorter shifts). Steps you log in the check-in replace this.</p>
   <div class="row"><input type="number" id="dsSteps" min="0" max="60000" step="500" value="${d.expSteps ?? ""}" placeholder="~${fmt(w.steps)}" style="max-width:140px" aria-label="Expected steps"><div class="pill-choice">${[[6000,"Low"],[12000,"Lighter"],[15000,"Normal"],[20000,"High"],[25000,"Very high"]].map(([v, l]) => `<button type="button" data-act="dsStepsSet" data-v="${v}">${l} ${fmt(v / 1000)}k</button>`).join("")}</div></div>
   <h3 style="margin-top:14px">Workout</h3><div class="pill-choice" id="dsMode">${[["auto","Auto (adjust to my day)"],["full","Full session"],["short","Short (~35 min)"],["skip","Skip today"]].map(([v, l]) => `<button type="button" aria-pressed="${(d.trainMode || "auto") === v}" data-act="dsMode" data-v="${v}">${l}</button>`).join("")}</div>
@@ -2164,22 +2183,24 @@ function daySetupModal(k) {
 ACT.dsStepsSet = el => { $("#dsSteps").value = el.dataset.v; };
 ACT.dsMode = el => { document.querySelectorAll("#dsMode button").forEach(b => b.setAttribute("aria-pressed", b === el)); };
 ACT.dsSave = el => {
-  const k = el.dataset.date, d = getDay(k), wd = C.weekday(k);
+  const k = el.dataset.date, d = getDay(k), wd = C.weekday(k); const L = workJobs();
   const off = $("#dsOff").checked, st = $("#dsStart").value, en = $("#dsEnd").value;
-  if (!off && C.toMin(en) <= C.toMin(st)) return toast("Postie finish must be after start.");
-  let job2 = null;
-  if ($("#dsJ2").checked) { const s2 = $("#dsJ2Start").value, e2 = $("#dsJ2End").value; if (!s2 || !e2 || C.toMin(e2) <= C.toMin(s2)) return toast("Second job finish must be after start.");
-    job2 = {label: $("#dsJ2Label").value.trim() || "Second job", start: s2, end: e2, commute: Number($("#dsJ2Com").value) || 0, type: $("#dsJ2Type").value};
-    if (!off && C.toMin(s2) < C.toMin(en) && C.toMin(e2) > C.toMin(st)) return toast("The two jobs overlap — check the times."); }
+  if (!off && C.toMin(en) <= C.toMin(st)) return toast(`${L[0].name} finish must be after start.`);
+  const map = {}; const chosen = off ? [] : [{name: L[0].name, s: C.toMin(st), e: C.toMin(en)}];
+  for (const cb of document.querySelectorAll("#modal .dsJob")) { const id = cb.dataset.id, j = L.find(x => x.id === id); if (!j) continue;
+    if (!cb.checked) { map[id] = null; continue; }
+    const s2 = $("#dsJS_" + id).value, e2 = $("#dsJE_" + id).value; if (!s2 || !e2 || C.toMin(e2) <= C.toMin(s2)) return toast(`${j.name}: finish must be after start.`);
+    const c = chosen.find(x => C.toMin(s2) < x.e && C.toMin(e2) > x.s); if (c) return toast(`${j.name} overlaps ${c.name} — check the times.`);
+    chosen.push({name: j.name, s: C.toMin(s2), e: C.toMin(e2)}); map[id] = {start: s2, end: e2}; }
   const steps = $("#dsSteps").value === "" ? null : Number($("#dsSteps").value); if (steps != null && !(steps >= 0 && steps <= 60000)) return toast("Steps should be between 0 and 60,000.");
   const modeBtn = document.querySelector("#dsMode button[aria-pressed=true]"); const mode = modeBtn ? modeBtn.dataset.v : "auto";
   const shift = {off, start: st, end: en};
-  if ($("#dsRepeat").checked) { const sc = settings().schedule; sc.dayTemplates = Object.assign({}, sc.dayTemplates); sc.dayTemplates[wd] = {shift, job2, expSteps: steps}; saveSettings(); delete d.shift; delete d.job2; delete d.expSteps; }
-  else { d.shift = shift; d.job2 = job2; d.expSteps = steps; }
+  if ($("#dsRepeat").checked) { const sc = settings().schedule; sc.dayTemplates = Object.assign({}, sc.dayTemplates); sc.dayTemplates[wd] = {shift, jobShifts: map, expSteps: steps}; saveSettings(); delete d.shift; delete d.job2; delete d.jobShifts; delete d.expSteps; }
+  else { d.shift = shift; d.jobShifts = map; delete d.job2; d.expSteps = steps; }
   d.trainMode = mode; if (d.status === "work" || d.status === "off") delete d.status; saveDay(d);
   closeModal(); toast("Day updated — timetable, workout and food adjusted");
 };
-ACT.dsReset = el => { const d = getDay(el.dataset.date); ["shift", "job2", "expSteps", "trainMode"].forEach(x => delete d[x]); saveDay(d); closeModal(); toast("Day reset to your usual pattern"); };
+ACT.dsReset = el => { const d = getDay(el.dataset.date); ["shift", "job2", "jobShifts", "expSteps", "trainMode"].forEach(x => delete d[x]); saveDay(d); closeModal(); toast("Day reset to your usual pattern"); };
 ACT.dsClearTpl = el => { const sc = settings().schedule; sc.dayTemplates = Object.assign({}, sc.dayTemplates); delete sc.dayTemplates[el.dataset.wd]; saveSettings(); renderModal(); toast("Weekday default removed"); };
 function defaultPriorities(k) {
   const q = C.jobQueue(recs("job"), k); const l = todaysLesson(k); const sess = sessionFor(k);
@@ -3695,12 +3716,13 @@ ACT.outEaten = el => { const k = el.dataset.date, slot = el.dataset.slot; const 
   saveDay(d); render(); };
 
 /* ===== Shifts & pay ===== */
-function payCfg() { const P = settings().pay || {}; return {main: Object.assign({name: "Postie", rate: null, brk: 0, otAfter: null, otRate: null}, P.main || {}), second: Object.assign({name: "Restaurant", rate: null, brk: 0, otAfter: null, otRate: null, commute: 20, type: "standing"}, P.second || {})}; }
+function payCfg() { return Object.fromEntries(workJobs().map(j => [j.id, j])); }
 function shiftsFor(k) {
   const d = getDay(k), w = dayWork(k), P = payCfg(); const tpl = w.tpl || {};
-  return w.jobs.map(j => { const key = j.label === "Postie" ? "main" : "second"; const src = key === "main" ? (d.shift ? "entered" : tpl.shift ? "weekly default" : "usual pattern") : (d.job2 ? "entered" : "weekly default");
-    const log = (d.worked || {})[key] || {}; const start = log.start || j.start, end = log.end || j.end; const brk = log.brk != null ? log.brk : P[key].brk;
-    return {k, key, label: key === "main" ? P.main.name : (j.label || P.second.name), start, end, brk, extra: +log.extra || 0, status: log.status || (k <= todayKey() ? "estimated" : "planned"), src, edited: !!(log.start || log.end)}; });
+  return w.jobs.map(j => { const key = j.id || (j.label === "Postie" ? "main" : "second");
+    const src = key === "main" ? (d.shift ? "entered" : tpl.shift ? "weekly default" : "usual pattern") : ((d.jobShifts && Object.prototype.hasOwnProperty.call(d.jobShifts, key)) || (key === "second" && d.job2) ? "entered" : "weekly default");
+    const cfg = P[key] || {brk: 0}; const log = (d.worked || {})[key] || {}; const start = log.start || j.start, end = log.end || j.end; const brk = log.brk != null ? log.brk : cfg.brk;
+    return {k, key, label: key === "main" ? P.main.name : (cfg.name || j.label), start, end, brk, extra: +log.extra || 0, status: log.status || (k <= todayKey() ? "estimated" : "planned"), src, edited: !!(log.start || log.end)}; });
 }
 function shiftPay(s) {
   const P = payCfg()[s.key]; let m = C.toMin(s.end) - C.toMin(s.start); if (m <= 0) m += 1440; m = Math.max(0, m - (s.brk || 0)); const h = m / 60;
@@ -3727,34 +3749,42 @@ function todayShifts() {
   const row = (s, pastRow) => { const p = shiftPay(s); return `<li><div class="grow"><div class="t1">${shortDate(s.k)} · ${esc(s.label)} ${s.start}–${s.end}${s.status === "missed" ? ' <span class="badge warn">Not worked</span>' : s.status === "confirmed" ? ' <span class="badge veg">Confirmed</span>' : ""}</div><div class="t2">${s.status === "missed" ? "—" : hm(p.h)}${s.brk ? ` (after ${s.brk} min unpaid break)` : ""}${p.rated && s.status !== "missed" ? ` · ${gbp(p.pay)}` : ""}${s.extra ? ` incl. ${gbp(s.extra)} tips/extra` : ""} · ${esc(s.src)}${s.edited ? " · actual times" : ""}</div></div>
     <div class="row" style="flex-wrap:nowrap">${pastRow && s.status !== "confirmed" && s.status !== "missed" ? `<button class="btn small" data-act="shiftConfirm" data-date="${s.k}" data-key="${s.key}">✓ Worked</button>` : ""}<button class="btn ghost small" data-act="${pastRow ? "shiftLog" : "editDay"}" data-date="${s.k}" data-key="${s.key}">${pastRow ? "Edit" : "Change"}</button></div></li>`; };
   return `<div class="grid g2"><div class="card"><div class="head"><h2>Pay</h2><span class="badge">before tax</span></div>
-  ${!P.main.rate && !P.second.rate ? `<div class="note" style="margin-bottom:8px">Add your hourly rates below to see pay — hours are tracked already.</div>` : ""}
+  ${!workJobs().some(j => j.rate) ? `<div class="note" style="margin-bottom:8px">Add your hourly rates below to see pay — hours are tracked already.</div>` : ""}
   <div class="stats"><div class="stat"><b>${gbp(thisW.pay)}</b><span>This week so far · ${hm(thisW.h)}</span></div><div class="stat"><b>${gbp(thisW.pay + restW.pay)}</b><span>This week incl. planned</span></div><div class="stat"><b>${gbp(lastW.pay)}</b><span>Last week · ${hm(lastW.h)}</span></div><div class="stat"><b>${gbp(mon.pay)}</b><span>${C.parse(k).toLocaleDateString("en-GB", {month: "long"})} so far · ${hm(mon.h)}</span></div></div>
   ${Object.keys(mon.byJob).length ? `<div class="tbl" style="margin-top:10px"><table><thead><tr><th>This month</th><th class="num">Shifts</th><th class="num">Hours</th><th class="num">Pay</th></tr></thead><tbody>${Object.entries(mon.byJob).map(([n, j]) => `<tr><td>${esc(n)}</td><td class="num">${j.n}</td><td class="num">${j.h}</td><td class="num">${gbp(j.pay)}</td></tr>`).join("")}</tbody></table></div>` : ""}
   ${mon.est ? `<p class="muted" style="font-size:13px;margin-top:8px">${mon.est} shift${mon.est > 1 ? "s" : ""} this month ${mon.est > 1 ? "are" : "is"} still estimated from your planned or usual hours — tap ✓ Worked or Edit below so the totals match your payslip.</p>` : ""}
   <div class="row" style="margin-top:8px"><label class="row" style="font-size:13px;font-weight:600">Track pay from <input type="date" value="${paySince()}" data-on="paySince" style="max-width:160px" aria-label="Track pay from"></label><span class="sp"></span><button class="btn small" data-act="csvShifts">Export shifts CSV</button></div></div>
   <div class="card"><h2>Add a shift</h2><p class="muted" style="font-size:13px">Add shifts as soon as you know them — the timetable, workout length and calories for that day adjust automatically.</p>
-  <div class="fields"><label class="f">Date<input type="date" id="shD" value="${C.addDays(k, 1)}"></label><label class="f">Job<select id="shJ"><option value="main">${esc(P.main.name)}</option><option value="second">${esc(P.second.name)}</option></select></label>
+  <div class="fields"><label class="f">Date<input type="date" id="shD" value="${C.addDays(k, 1)}"></label><label class="f">Job<select id="shJ">${workJobs().filter(j => !j.archived).map(j => `<option value="${j.id}">${esc(j.name)}</option>`).join("")}</select></label>
   <label class="f">Start<input type="time" id="shS" value="${settings().schedule.workStart}"></label><label class="f">Finish<input type="time" id="shE" value="${settings().schedule.workEnd}"></label></div>
   <div class="row" style="margin-top:8px"><button class="btn primary" data-act="shiftAdd">Add shift</button><button class="btn" data-act="shiftOff">Not working at ${esc(P.main.name)} that day</button></div>
   <p class="muted" style="font-size:12px;margin-top:6px">Shifts finishing after midnight: enter 23:59 here, then use Edit after the shift to record the real finish time for pay.</p></div></div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><h2>Next 14 days</h2><ul class="list">${up.length ? up.map(s => row(s, false)).join("") : `<li class="empty">No shifts planned.</li>`}</ul></div>
   <div class="card"><h2>Last 14 days</h2><ul class="list">${past.length ? past.map(s => row(s, true)).join("") : `<li class="empty">No shifts yet.</li>`}</ul></div></div>
-  <div class="card" style="margin-top:14px"><h2>Your jobs & pay rates</h2><div class="grid g2" style="gap:18px">
-  <div><h3>${esc(P.main.name)}</h3><div class="fields">${num("main", "rate", "Hourly rate £", "0.01", "e.g. 12.50")}${num("main", "brk", "Unpaid break (min)", "5")}${num("main", "otAfter", "Overtime after (h/day)", "0.5", "optional")}${num("main", "otRate", "Overtime rate £/h", "0.01", "optional")}</div><p class="muted" style="font-size:13px;margin-top:6px">Usual hours ${settings().schedule.workStart}–${settings().schedule.workEnd}; set working days in Settings.</p></div>
-  <div><h3>Second job</h3><div class="fields"><label class="f">Name<input type="text" value="${esc(P.second.name)}" data-on="payCfg" data-key="second" data-f="name"></label>${num("second", "rate", "Hourly rate £", "0.01", "e.g. 11.50")}${num("second", "brk", "Unpaid break (min)", "5")}${num("second", "commute", "Travel each way (min)", "5")}
-  <label class="f">Type of work<select data-on="payCfg" data-key="second" data-f="type">${[["standing", "On my feet"], ["walking", "Mostly walking"], ["desk", "Sitting"]].map(([v, l]) => `<option value="${v}" ${P.second.type === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>${num("second", "otAfter", "Overtime after (h/day)", "0.5", "optional")}${num("second", "otRate", "Overtime rate £/h", "0.01", "optional")}</div></div></div>
+  <div class="card" style="margin-top:14px"><div class="head"><h2>Your jobs & pay rates</h2><button class="btn small primary" data-act="jobAdd">Add a job</button></div>
+  ${workJobs().map((j, i) => `<div style="padding:12px 0;border-top:${i ? "1px solid var(--line)" : "0"};${j.archived ? "opacity:.55" : ""}"><div class="row" style="margin-bottom:6px"><h3 style="flex:1">${esc(j.name)}${i === 0 ? ' <span class="badge">main job · usual hours ' + esc(settings().schedule.workStart) + "–" + esc(settings().schedule.workEnd) + "</span>" : ""}${j.archived ? ' <span class="badge">removed</span>' : ""}</h3>${i ? `<button class="btn ghost small" data-act="jobArchive" data-id="${j.id}">${j.archived ? "Restore" : "Remove"}</button>` : ""}</div>
+  <div class="fields"><label class="f">Name<input type="text" value="${esc(j.name)}" data-on="payCfg" data-key="${j.id}" data-f="name"></label>${num(j.id, "rate", "Hourly rate £", "0.01", "e.g. 12.50")}${num(j.id, "brk", "Unpaid break (min)", "5")}${i ? num(j.id, "commute", "Travel each way (min)", "5") : ""}
+  <label class="f">Type of work<select data-on="payCfg" data-key="${j.id}" data-f="type">${[["walking", "Mostly walking"], ["standing", "On my feet"], ["desk", "Sitting"]].map(([v, l]) => `<option value="${v}" ${j.type === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>${num(j.id, "otAfter", "Overtime after (h/day)", "0.5", "optional")}${num(j.id, "otRate", "Overtime rate £/h", "0.01", "optional")}</div></div>`).join("")}
+  <p class="muted" style="font-size:13px;margin-top:4px">The main job uses your usual hours and working days (Settings). Other jobs only appear on days you add a shift. "Mostly walking" adds steps; "On my feet" adds calories for standing time.</p>
   <p class="muted" style="font-size:13px;margin-top:8px">Pay is gross (before tax, National Insurance and pension) and includes any tips or extras you record. Check it against your payslips.</p></div>`;
 }
-ON.payCfg = el => { const p = Object.assign({}, settings().pay || {}); const key = el.dataset.key, f = el.dataset.f; p[key] = Object.assign({}, payCfg()[key], p[key] || {});
-  if (f === "name" || f === "type") p[key][f] = el.value.trim() || payCfg()[key][f]; else { const v = el.value === "" ? null : Number(el.value); if (v != null && !(v >= 0 && v <= 1000)) return toast("Enter a number between 0 and 1000."); p[key][f] = v; }
-  if (!p.since) p.since = todayKey(); settings().pay = p; saveSettings(); render(); };
+ON.payCfg = el => { const L = workJobs().map(j => Object.assign({}, j)); const j = L.find(x => x.id === el.dataset.key); if (!j) return; const f = el.dataset.f;
+  if (f === "name" || f === "type") j[f] = el.value.trim() || j[f]; else { const v = el.value === "" ? null : Number(el.value); if (v != null && !(v >= 0 && v <= 1000)) return toast("Enter a number between 0 and 1000."); j[f] = v; }
+  settings().jobs = L; const p = Object.assign({}, settings().pay || {}); if (!p.since) p.since = todayKey(); settings().pay = p; saveSettings(); render(); };
+ACT.jobAdd = () => { const L = workJobs().map(j => Object.assign({}, j)); if (L.filter(j => !j.archived).length >= 8) return toast("Up to 8 active jobs.");
+  const n = L.length + 1; L.push({id: "j" + Date.now().toString(36), name: "Job " + n, rate: null, brk: 0, otAfter: null, otRate: null, commute: 20, type: "standing", archived: false});
+  settings().jobs = L; saveSettings(); toast("Job added — give it a name and rate"); render(); };
+ACT.jobArchive = el => { const L = workJobs().map(j => Object.assign({}, j)); const j = L.find(x => x.id === el.dataset.id); if (!j || j.id === "main") return;
+  if (j.archived) { j.archived = false; settings().jobs = L; saveSettings(); toast(`${j.name} restored`); return render(); }
+  ask(`Remove ${esc(j.name)}?`, "It disappears from new plans and future shifts are dropped. Past shifts stay in your pay totals and CSV, and you can restore it later.", "Remove", () => { j.archived = true; settings().jobs = L; saveSettings(); toast(`${j.name} removed`); }, true); };
 ON.paySince = el => { if (!el.value) return; const p = Object.assign({}, settings().pay || {}); p.since = el.value; settings().pay = p; saveSettings(); toast(`Tracking pay from ${shortDate(el.value)}`); render(); };
-ACT.shiftAdd = () => { const k = $("#shD").value, j = $("#shJ").value, st = $("#shS").value, en = $("#shE").value; const P = payCfg();
-  if (!k || !st || !en) return toast("Pick a date, start and finish."); if (C.toMin(en) <= C.toMin(st)) return toast("Finish must be after start (for shifts past midnight, enter 23:59).");
+ACT.shiftAdd = () => { const k = $("#shD").value, id = $("#shJ").value, st = $("#shS").value, en = $("#shE").value; const L = workJobs(); const j = L.find(x => x.id === id);
+  if (!k || !st || !en || !j) return toast("Pick a date, job, start and finish."); if (C.toMin(en) <= C.toMin(st)) return toast("Finish must be after start (for shifts past midnight, enter 23:59).");
   const d = getDay(k); const w = dayWork(k);
-  if (j === "main") { const o = w.job2; if (o && C.toMin(st) < C.toMin(o.end) && C.toMin(en) > C.toMin(o.start)) return toast("That overlaps your " + (o.label || "second job") + " shift."); d.shift = {off: false, start: st, end: en}; }
-  else { const pm = w.jobs.find(x => x.label === "Postie"); if (pm && C.toMin(st) < C.toMin(pm.end) && C.toMin(en) > C.toMin(pm.start)) return toast("That overlaps your " + P.main.name + " shift — change or remove that first."); d.job2 = {label: P.second.name, start: st, end: en, commute: P.second.commute, type: P.second.type}; }
-  if (d.status === "off" || d.status === "work") delete d.status; saveDay(d); toast(`Shift added for ${shortDate(k)} — that day's plan has been adjusted`); render(); };
+  const clash = w.jobs.find(x => (x.id || "") !== id && C.toMin(st) < C.toMin(x.end) && C.toMin(en) > C.toMin(x.start)); if (clash) return toast(`That overlaps your ${jobName(clash)} shift (${clash.start}–${clash.end}) — change or remove that first.`);
+  if (id === "main") d.shift = {off: false, start: st, end: en};
+  else { d.jobShifts = Object.assign({}, d.jobShifts); if (id === "second" && d.job2 !== undefined) delete d.job2; d.jobShifts[id] = {start: st, end: en}; }
+  if (d.status === "off" || d.status === "work") delete d.status; saveDay(d); toast(`${j.name} shift added for ${shortDate(k)} — that day's plan has been adjusted`); render(); };
 ACT.shiftOff = () => { const k = $("#shD").value; if (!k) return toast("Pick a date first."); const d = getDay(k); const w = dayWork(k); d.shift = Object.assign({}, d.shift || {start: settings().schedule.workStart, end: settings().schedule.workEnd}, {off: true}); if (d.status === "work") delete d.status; saveDay(d); toast(`${shortDate(k)}: no ${payCfg().main.name} shift`); render(); };
 ACT.shiftConfirm = el => { const d = getDay(el.dataset.date); d.worked = Object.assign({}, d.worked); d.worked[el.dataset.key] = Object.assign({}, d.worked[el.dataset.key], {status: "confirmed"}); saveDay(d); render(); };
 ACT.shiftLog = el => openModal(shiftLogModal, el.dataset.date, el.dataset.key);
